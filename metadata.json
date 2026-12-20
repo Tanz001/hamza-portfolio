@@ -1,0 +1,6 @@
+{
+  "name": "Hamza Qaiser — Mathematics Tutoring",
+  "description": "Live one-to-one mathematics tutoring by Hamza Qaiser (MPhil Mathematics, GCU Lahore) for GCSE, IGCSE, Cambridge O/A-Level, SAT, AP, and national boards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

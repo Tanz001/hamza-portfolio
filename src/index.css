@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --color-paper: #FAF7F2;
+  --color-paper-2: #F2EDE4;
+  --color-white: #FFFFFF;
+  --color-ink: #0E1116;
+  --color-ink-soft: #3A4150;
+  --color-muted: #6B7280;
+  --color-line: #E3DDD1;
+  --color-cobalt: #2B4BFF;
+  --color-cobalt-dark: #1B34C7;
+  --color-indigo-night: #121A4D;
+  --color-highlighter: #FFD84D;
+  --color-pen-red: #E5484D;
+  --color-mint: #1FA97A;
+  --color-coral: #FF6B4A;
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-card: 0 1px 0 rgba(14, 17, 22, 0.04), 0 12px 32px -12px rgba(14, 17, 22, 0.12);
+  --shadow-card-hover: 0 1px 0 rgba(14, 17, 22, 0.05), 0 20px 44px -14px rgba(14, 17, 22, 0.16);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: clip;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 18px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Subtle paper grain overlay at 3% opacity */
+.paper-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Faint graph-paper grid: 1px #E3DDD1 at 40%, 32px cells */
+.graph-paper-bg {
+  background-image:
+    linear-gradient(to right, rgba(227, 221, 209, 0.42) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(227, 221, 209, 0.42) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Editorial typography tokens */
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.h1-editorial {
+  font-family: var(--font-serif);
+  font-size: clamp(2.85rem, 5.4vw, 5.35rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.h2-editorial {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.4vw, 3.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+/* Highlighter swipe behind italic emphasis words */
+.highlight-swipe {
+  background-image: linear-gradient(transparent 56%, #FFD84D 56%, #FFD84D 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: left center;
+  padding-inline: 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.highlight-swipe.is-active {
+  background-size: 100% 100%;
+  transition: background-size 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.highlight-swipe-dark {
+  background-image: linear-gradient(transparent 62%, rgba(255, 216, 77, 0.32) 62%, rgba(255, 216, 77, 0.32) 94%, transparent 94%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: left center;
+  padding-inline: 0.08em;
+}
+
+.highlight-swipe-dark.is-active {
+  background-size: 100% 100%;
+  transition: background-size 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Examiner pen red marks */
+.pen-path {
+  fill: none;
+  stroke: var(--color-pen-red);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Slow circular badge spin */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 20s linear infinite;
+}
+
+/* Hero card subtle float */
+@keyframes card-float {
+  0%, 100% {
+    transform: rotate(-2deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-6px);
+  }
+}
+
+.animate-card-float {
+  animation: card-float 6s ease-in-out infinite;
+}
+
+/* Card elevation & hover lift */
+.editorial-card {
+  background-color: var(--color-white);
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Button base styles */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 56px;
+  padding-inline: 1.75rem;
+  border-radius: 999px;
+  background-color: var(--color-cobalt);
+  color: #FFFFFF;
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-cobalt-dark);
+}
+
+.btn-primary .btn-arrow {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-primary:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 56px;
+  padding-inline: 1.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  background-color: transparent;
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-ink);
+  color: #FFFFFF;
+}
+
+/* Footer giant outlined wordmark */
+.footer-wordmark-stroke {
+  -webkit-text-stroke: 1.5px rgba(250, 247, 242, 0.32);
+  color: transparent;
+}
+
+/* Tabular figures for metrics and pricing */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section spacing */
+.section-pad {
+  padding-block: clamp(80px, 9.5vw, 144px);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-spin,
+  .animate-card-float {
+    animation: none !important;
+  }
+
+  .highlight-swipe,
+  .highlight-swipe-dark {
+    background-size: 100% 100% !important;
+    transition: none !important;
+  }
+
+  .editorial-card-hover:hover {
+    transform: none !important;
+  }
+}
+
+/* Subtle custom scrollbar inside interactive LMS mock */
+.lms-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.lms-scroll::-webkit-scrollbar-thumb {
+  background: rgba(250, 247, 242, 0.18);
+  border-radius: 999px;
+}
+
+/* KaTeX font harmonization */
+.katex {
+  font-size: 1.04em;
+  color: inherit;
+}

@@ -1,0 +1,78 @@
+{
+  "currency": {
+    "usdToPkrRate": 278,
+    "rateNote": "Editable exchange rate in /src/data/pricing.json"
+  },
+  "plans": [
+    {
+      "id": "hourly",
+      "name": "Flexible Hourly",
+      "badge": "",
+      "isPlaceholder": true,
+      "priceMinUsd": 10,
+      "priceMaxUsd": 15,
+      "period": "/ hr",
+      "cadence": "Pay-as-you-go · Zero lock-in",
+      "description": "Ideal for targeted topic fixes, homework rescue, or pre-exam past-paper sprints.",
+      "features": [
+        "Live 1-to-1 digital whiteboard class",
+        "M1/A1 examiner-annotated PDF notes",
+        "Recorded session replay link",
+        "Reschedule free up to 12h before"
+      ],
+      "featured": false
+    },
+    {
+      "id": "foundation",
+      "name": "Foundation",
+      "badge": "Placeholder name",
+      "isPlaceholder": true,
+      "priceUsd": 75,
+      "period": "/ mo",
+      "cadence": "2 sessions / week (editable)",
+      "description": "Steady weekly rhythm to rebuild core concepts and stop careless method-mark leaks.",
+      "features": [
+        "8 live 1-to-1 classes per month",
+        "Personal LMS portal & replays",
+        "Weekly auto-graded topic quiz",
+        "Monthly parent progress summary"
+      ],
+      "featured": false
+    },
+    {
+      "id": "momentum",
+      "name": "Momentum",
+      "badge": "Most Popular",
+      "isPlaceholder": true,
+      "priceUsd": 85,
+      "period": "/ mo",
+      "cadence": "2–3 sessions / week (editable)",
+      "description": "Our balanced exam-prep track combining syllabus teaching with timed past-paper reviews.",
+      "features": [
+        "10 live 1-to-1 classes per month",
+        "Full LMS access + annotated PDFs",
+        "Weekly examiner-marked mini-mocks",
+        "Bi-weekly parent scorecard & Q&A"
+      ],
+      "featured": true
+    },
+    {
+      "id": "mastery",
+      "name": "Mastery",
+      "badge": "Placeholder name",
+      "isPlaceholder": true,
+      "priceUsd": 105,
+      "period": "/ mo",
+      "cadence": "3 sessions / week (editable)",
+      "description": "Intensive guidance for A-Level 9709, Additional Maths, or fast-track SAT exam dates.",
+      "features": [
+        "12 live 1-to-1 classes per month",
+        "Priority WhatsApp doubt support",
+        "Full timed mock exams & debriefs",
+        "Weekly parent scorecard & roadmap"
+      ],
+      "featured": false
+    }
+  ],
+  "reassurance": "Every plan starts with a free 30-minute diagnostic. No commitment."
+}

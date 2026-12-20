@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "name": "Hamza Qaiser",
+    "credentialTag": "MPhil Math",
+    "eyebrow": "MPhil Mathematics · GCU Lahore",
+    "availabilityNote": "Taking new students",
+    "portraitUrl": "/src/assets/images/hamza_portrait_1797771381191.jpg",
+    "portraitAlt": "Portrait of Hamza Qaiser, MPhil Mathematics tutor from GCU Lahore",
+    "portraitIsPlaceholder": true,
+    "email": "hello@hamzaqaiser.example",
+    "whatsappNumber": "923000000000",
+    "whatsappPrefill": "Hello Hamza, I'd like to book the Free 30-Min Diagnostic Trial for Mathematics.",
+    "youtubeUrl": "https://youtube.com/@hamzaqaisermath-placeholder",
+    "lmsUrl": "https://lms.hamzaqaiser.example",
+    "calendlyUrl": ""
+  },
+  "hero": {
+    "subheadline": "Live one-to-one tutoring for GCSE, IGCSE, A-Level and SAT, taught the way examiners award marks. Start with a free diagnostic and leave with a clear roadmap.",
+    "primaryCta": "Book Free 30-Min Trial",
+    "secondaryCta": "See a Worked Solution",
+    "trustRow": ["4+ YEARS", "4 CURRICULA", "UK / USA / UAE / PK", "FREE DIAGNOSTIC"],
+    "statChip": "Grade 4 → 8 in 5 months",
+    "statChipIsPlaceholder": true,
+    "badgeLabel": "GCU Lahore"
+  },
+  "trustStrip": {
+    "label": "TEACHING TO",
+    "boards": [
+      "Edexcel",
+      "AQA",
+      "Cambridge 4024",
+      "4037",
+      "9709",
+      "SAT",
+      "AP",
+      "Common Core",
+      "National Boards"
+    ]
+  },
+  "problem": {
+    "cards": [
+      {
+        "title": "Right answer, lost marks",
+        "body": "Missing method steps cost more marks than wrong answers.",
+        "markTag": "−2 M1"
+      },
+      {
+        "title": "Practice without feedback",
+        "body": "Hours of past papers, no one showing exactly where marks leak.",
+        "markTag": "0/4?"
+      },
+      {
+        "title": "Panic in the exam",
+        "body": "Timing and command words trip up students who understand the content.",
+        "markTag": "show work"
+      }
+    ],
+    "barCopy": "We fix all three in the first 30 minutes.",
+    "barCta": "Book the free diagnostic"
+  },
+  "journey": [
+    {
+      "number": "01",
+      "title": "Free Trial",
+      "subtitle": "30 minutes, diagnostic, zero pressure.",
+      "detail": "We work through 3 calibrated exam problems live so both you and your child see exactly how concepts and method marks click together."
+    },
+    {
+      "number": "02",
+      "title": "Custom Roadmap",
+      "subtitle": "A written plan for your syllabus and exam date.",
+      "detail": "Within 24 hours you receive a week-by-week topic sequence prioritized by exam weighting, current gaps, and past-paper milestones."
+    },
+    {
+      "number": "03",
+      "title": "Live Classes",
+      "subtitle": "Interactive sessions on a digital whiteboard.",
+      "detail": "One-to-one teaching using guided scaffolding, Desmos and GeoGebra visuals, and live M1/A1 examiner annotation on every worked line."
+    },
+    {
+      "number": "04",
+      "title": "Weekly Tests",
+      "subtitle": "Auto-graded quizzes and a parent scorecard.",
+      "detail": "Timed mini-papers pinpoint remaining mark leaks early, and parents receive a clear summary of accuracy, speed, and next steps."
+    }
+  ],
+  "about": {
+    "bioParagraphs": [
+      "Most capable students do not struggle with intelligence — they struggle with translating understanding into examiner-ready working. During my BS (2024) and MPhil in Mathematics (2026) at Government College University, Lahore, I built a teaching framework around visual intuition first and formal rubric rigor second.",
+      "Every lesson feels calm, structured, and transparent. Parents always know which topics are secure, which method marks need attention, and exactly how we are pacing toward the exam date — whether your child is in London, Dubai, New York, or Lahore."
+    ],
+    "languages": ["English", "Urdu"],
+    "counters": [
+      { "value": 4, "suffix": "+", "label": "Years Teaching" },
+      { "value": 4, "suffix": "", "label": "Curricula" },
+      { "value": 4, "suffix": "", "label": "Countries" }
+    ],
+    "degrees": [
+      {
+        "id": "mphil",
+        "title": "MPhil Mathematics",
+        "year": "2026",
+        "institution": "GCU Lahore",
+        "summary": "Postgraduate research training in pure and applied mathematics, informing structured diagnostic assessment and rigorous proof scaffolding.",
+        "statusNote": "Placeholder certificate preview — replace with scanned degree PDF/image."
+      },
+      {
+        "id": "bs",
+        "title": "BS Mathematics",
+        "year": "2024",
+        "institution": "GCU Lahore",
+        "summary": "Four-year honours degree covering calculus, linear algebra, probability, differential equations, and mathematical modeling.",
+        "statusNote": "Placeholder certificate preview — replace with scanned degree PDF/image."
+      }
+    ],
+    "skills": [
+      { "name": "Diagnostic Design", "value": 96 },
+      { "name": "Examiner Rubrics", "value": 98 },
+      { "name": "Desmos / GeoGebra", "value": 94 },
+      { "name": "Concept Scaffolding", "value": 95 }
+    ],
+    "stack": ["Zoom", "Google Meet", "Desmos", "GeoGebra", "Whiteboard", "Student LMS"]
+  },
+  "booking": {
+    "checks": [
+      "We find exactly where marks are leaking",
+      "You get a written roadmap",
+      "No payment, no commitment"
+    ],
+    "timeZones": ["UK (GMT/BST)", "USA (EST/PST)", "UAE (GST)", "PKT (UTC+5)"]
+  },
+  "faq": [
+    {
+      "q": "How does the free trial work?",
+      "a": "The 30-minute diagnostic runs live on Zoom or Google Meet. Your child works through a few targeted questions while I observe how they approach method steps and timing. Afterward, you receive a written roadmap — no pressure, no card required."
+    },
+    {
+      "q": "Which curricula do you cover?",
+      "a": "I teach UK GCSE and IGCSE (Edexcel, AQA), Cambridge O-Level 4024, Additional Mathematics 4037, A-Level Mathematics 9709 (Pure, Statistics, and Mechanics), Digital SAT Math, AP Calculus AB/BC, Common Core, and national boards."
+    },
+    {
+      "q": "How are lessons delivered and tracked?",
+      "a": "All sessions are live 1-to-1 over Zoom or Google Meet with an interactive digital whiteboard, Desmos/GeoGebra visuals, and exam-style PDFs. Students and parents track recorded replays, auto-graded quizzes, attendance, and weekly scorecards inside the Student LMS."
+    },
+    {
+      "q": "What are the rescheduling and refund terms?",
+      "a": "You can reschedule any lesson up to 12 hours in advance at zero cost. Monthly plans have no long-term lock-in — unused classes can roll over or be refunded pro-rata upon notice."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "videos": [
+    {
+      "id": "vid-quadratics",
+      "title": "Why Students Lose 2 Easy Marks on Quadratics",
+      "duration": "06:42",
+      "topic": "GCSE / O-Level 4024",
+      "youtubeId": "",
+      "thumbnail": "/src/assets/images/yt_thumb_quadratics_1797771380340.jpg",
+      "summary": "Walkthrough of factoring vs quadratic formula method marks (M1/A1) and why skipping the substitution line costs credit even on correct calculators."
+    },
+    {
+      "id": "vid-calculus",
+      "title": "Tangents & Normals: What Examiners Actually Check",
+      "duration": "08:15",
+      "topic": "A-Level 9709 Pure 1",
+      "youtubeId": "",
+      "thumbnail": "/src/assets/images/yt_thumb_calculus_1797771382392.jpg",
+      "summary": "Step-by-step derivative evaluation, negative reciprocal gradient justification, and exact form answers."
+    },
+    {
+      "id": "vid-sat",
+      "title": "Circle Geometry & Desmos Speed Check",
+      "duration": "05:54",
+      "topic": "Digital SAT Math",
+      "youtubeId": "",
+      "thumbnail": "/src/assets/images/yt_thumb_sat_1797771381074.jpg",
+      "summary": "Cut solving time in half on sector area, chord length, and circle equation questions under adaptive module timing."
+    },
+    {
+      "id": "vid-vectors",
+      "title": "Vector Proofs Without Memorizing Paragraphs",
+      "duration": "07:28",
+      "topic": "IGCSE / Add Maths 4037",
+      "youtubeId": "",
+      "thumbnail": "/src/assets/images/yt_thumb_vectors_1797771379691.jpg",
+      "summary": "Visual path decomposition so collinearity and ratio vector questions feel predictable every time."
+    }
+  ],
+  "pdfs": {
+    "Easy": [
+      {
+        "id": "pdf-e1",
+        "title": "Linear Equations & Rearranging Formulae",
+        "topic": "Algebra Foundations",
+        "pages": 6,
+        "driveUrl": "#placeholder-pdf-linear",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-e2",
+        "title": "Angles, Polygons & Parallel Lines",
+        "topic": "GCSE Geometry",
+        "pages": 8,
+        "driveUrl": "#placeholder-pdf-angles",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-e3",
+        "title": "Fractions, Ratios & Percentage Change",
+        "topic": "Number Fluency",
+        "pages": 5,
+        "driveUrl": "#placeholder-pdf-ratios",
+        "isPlaceholder": true
+      }
+    ],
+    "Medium": [
+      {
+        "id": "pdf-m1",
+        "title": "Completing the Square & Discriminant Pack",
+        "topic": "O-Level 4024 / 9709",
+        "pages": 10,
+        "driveUrl": "#placeholder-pdf-quadratics",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-m2",
+        "title": "Circle Theorems Past-Paper Set",
+        "topic": "GCSE Higher · 4024",
+        "pages": 9,
+        "driveUrl": "#placeholder-pdf-circles",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-m3",
+        "title": "Desmos Tactics for Digital SAT Algebra",
+        "topic": "Digital SAT",
+        "pages": 12,
+        "driveUrl": "#placeholder-pdf-desmos",
+        "isPlaceholder": true
+      }
+    ],
+    "Hard": [
+      {
+        "id": "pdf-h1",
+        "title": "Integration by Parts & Area Between Curves",
+        "topic": "A-Level 9709 P3",
+        "pages": 14,
+        "driveUrl": "#placeholder-pdf-integration",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-h2",
+        "title": "Vectors & 3D Geometry Proof Drills",
+        "topic": "A-Level 9709 / Add Maths",
+        "pages": 11,
+        "driveUrl": "#placeholder-pdf-vectors",
+        "isPlaceholder": true
+      },
+      {
+        "id": "pdf-h3",
+        "title": "Kinematics & Connected Particles (M1)",
+        "topic": "Mechanics 9709",
+        "pages": 12,
+        "driveUrl": "#placeholder-pdf-mechanics",
+        "isPlaceholder": true
+      }
+    ]
+  }
+}
