@@ -1,26 +1,25 @@
 import content from '../../data/content.json';
 
 export function TrustStrip() {
+  const boards = content.trustStrip.boards;
   return (
-    <section
-      aria-label="Exam boards and curricula"
-      className="bg-paper-2 border-y border-line min-h-[96px] flex items-center py-6"
-    >
-      <div className="mx-auto max-w-[1240px] w-full px-5 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
-        <span className="mono-label text-muted shrink-0 whitespace-nowrap">
-          {content.trustStrip.label}
-        </span>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] sm:text-[15px] font-medium text-ink-soft">
-          {content.trustStrip.boards.map((board, index) => (
-            <span key={board} className="inline-flex items-center gap-4 whitespace-nowrap">
-              <span className="text-ink">{board}</span>
-              {index < content.trustStrip.boards.length - 1 && (
-                <span aria-hidden="true" className="h-4 w-px bg-line" />
-              )}
-            </span>
-          ))}
-        </div>
+    <section aria-label="Exam boards and curricula" className="strip-wrap overflow-hidden bg-ink py-6 text-white">
+      <ul className="sr-only">
+        {boards.map((board) => <li key={board}>{board}</li>)}
+      </ul>
+      <div aria-hidden="true" className="strip flex w-max">
+        {[0, 1, 2, 3].map((copy) => (
+          <div key={copy} className="flex shrink-0">
+            {boards.map((board) => (
+              <span key={board} className="font-display flex items-center whitespace-nowrap text-[26px] sm:text-[32px]">
+                {board}
+                <svg viewBox="0 0 28 22" className="mx-8 h-5 w-6" fill="none">
+                  <path d="M3 12.2C6.2 14.4 8.3 17.5 10.2 19.2C14.3 12.2 20.1 6.3 25.5 2.5" stroke="#E4FF45" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );

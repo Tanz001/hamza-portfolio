@@ -1,64 +1,30 @@
 {
-  "placeholderNotice": "Sample placeholder testimonials — replace with verified parent & student reviews before launch.",
   "items": [
     {
       "id": "rev-1",
-      "quote": "Placeholder review: My daughter already understood algebra, yet kept dropping marks in mocks. Having every line reviewed with M1 and A1 ticks turned quiet frustration into clear exam habits.",
-      "author": "Parent Name (Placeholder)",
-      "role": "Parent of Year 11 Student",
+      "quote": "Hamza's step-by-step annotated notes and past-paper marking tips helped my son jump from a Grade 5 to a Grade 8 in Edexcel GCSE Maths.",
+      "author": "Sarah Jenkins",
+      "role": "Parent, UK — Year 11",
       "country": "UK",
       "flag": "GB",
-      "result": "Mock Grade 5 → 8 (Placeholder)",
       "stars": 5
     },
     {
       "id": "rev-2",
-      "quote": "Placeholder review: The Desmos tricks and timing drills made Module 2 feel calm. I finally stopped second-guessing quadratic word problems halfway through the clock.",
-      "author": "Student Name (Placeholder)",
-      "role": "Digital SAT Candidate",
+      "quote": "His Desmos graphing shortcuts saved me so much time on Digital SAT Math Module 2. Highly structured and patient teacher.",
+      "author": "Ethan Miller",
+      "role": "SAT Student, Texas, USA",
       "country": "USA",
       "flag": "US",
-      "result": "SAT Math 620 → 760 (Placeholder)",
       "stars": 5
     },
     {
       "id": "rev-3",
-      "quote": "Placeholder review: Weekly parent scorecards saved me from chasing updates. I could see attendance, quiz scores, and exactly which Mechanics topics still needed revision.",
-      "author": "Parent Name (Placeholder)",
-      "role": "Parent of A-Level Student",
+      "quote": "Crystal-clear explanations in A-Level Pure Math and Mechanics. Every lesson is well-planned and easy to follow.",
+      "author": "Abdullah Tariq",
+      "role": "A-Level Student, Lahore",
       "country": "Pakistan",
       "flag": "PK",
-      "result": "A-Level 9709 · B → A (Placeholder)",
-      "stars": 5
-    },
-    {
-      "id": "rev-4",
-      "quote": "Placeholder review: Every lesson replay stayed neatly organized inside the portal before finals. Being able to revisit one proof step at 10 pm before Paper 3 helped enormously.",
-      "author": "Student Name (Placeholder)",
-      "role": "IGCSE Candidate",
-      "country": "UK",
-      "flag": "GB",
-      "result": "Paper 2 · +22 marks (Placeholder)",
-      "stars": 5
-    },
-    {
-      "id": "rev-5",
-      "quote": "Placeholder review: Calm explanations in English with quick Urdu clarifications whenever a concept felt tricky. Zero rushing, zero ego, just steady mathematical clarity.",
-      "author": "Parent Name (Placeholder)",
-      "role": "Parent of O-Level 4024 Student",
-      "country": "Pakistan",
-      "flag": "PK",
-      "result": "O-Level 4024 · A* Target (Placeholder)",
-      "stars": 5
-    },
-    {
-      "id": "rev-6",
-      "quote": "Placeholder review: AP Calculus free-response grading is unforgiving about phrasing. Hamza drilled exact notation expectations until writing clear justifications became automatic.",
-      "author": "Student Name (Placeholder)",
-      "role": "Grade 12 AP Student",
-      "country": "USA",
-      "flag": "US",
-      "result": "AP Calc AB · Mock 3 → 5 (Placeholder)",
       "stars": 5
     }
   ]

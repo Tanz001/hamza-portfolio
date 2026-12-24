@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, Calendar, Check, CheckCircle2, Clock, Globe2, MessageCircle } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react';
 import content from '../../data/content.json';
+import { useReveal } from '../../hooks/useReveal';
 
 interface BookingSectionProps {
   selectedPlan: string;
@@ -17,12 +18,37 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [curriculum, setCurriculum] = useState('Cambridge O-Level / IGCSE (4024)');
+  const [curriculum, setCurriculum] = useState('Cambridge IGCSE / O-Level (0580 / 4024)');
   const [timeZone, setTimeZone] = useState(content.booking.timeZones[0]);
   const [preferredSlot, setPreferredSlot] = useState(TIME_SLOTS[1]);
+  const days = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const d = new Date();
+        d.setDate(d.getDate() + i + 1);
+        return {
+          key: d.toDateString(),
+          weekday: d.toLocaleDateString('en-GB', { weekday: 'short' }),
+          date: d.getDate(),
+          full: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+        };
+      }),
+    []
+  );
+  const [day, setDay] = useState(days[1]);
+  const ref = useRef<HTMLElement>(null);
+  useReveal(ref);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  // The form is far taller than the confirmation, so bring the result into view.
+  const doneRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!submitted) return;
+    doneRef.current?.focus({ preventScroll: true });
+    doneRef.current?.scrollIntoView({ block: 'center' });
+  }, [submitted]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -39,81 +65,45 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
   };
 
   const whatsappConfirmUrl = `https://wa.me/${content.brand.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Hamza, I just requested the Free 30-Min Diagnostic Trial.\nName: ${name}\nCurriculum: ${curriculum}\nTime Zone: ${timeZone}\nPreferred Time: ${preferredSlot}${selectedPlan ? `\nPlan Interest: ${selectedPlan}` : ''}`
+    `Hello Hamza, I would like to book the Free 30-Min Diagnostic Trial.\nName: ${name}\nEmail: ${email}\nCurriculum: ${curriculum}\nTime Zone: ${timeZone}\nPreferred Day: ${day.full}\nPreferred Time: ${preferredSlot}${notes.trim() ? `\nNotes: ${notes.trim()}` : ''}${selectedPlan ? `\nPlan Interest: ${selectedPlan}` : ''}`
   )}`;
 
+  const field =
+    'w-full rounded-xl border border-[#AEB7DF] bg-white px-4 text-[16px] text-ink placeholder:text-muted outline-none transition-colors focus:border-cobalt focus:ring-2 focus:ring-cobalt/25';
+  const label = 'mb-2 block text-[15px] font-semibold text-ink';
+  const chip = (on: boolean) =>
+    `rounded-xl border text-[15px] font-medium transition-colors ${on ? 'border-cobalt bg-cobalt text-white' : 'border-[#AEB7DF] bg-white text-ink hover:border-cobalt'}`;
+
   return (
-    <section
-      id="booking"
-      className="relative section-pad bg-paper border-t border-line overflow-hidden"
-    >
-      {/* Graph-paper background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 graph-paper-bg"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-paper to-transparent"
-      />
-
-      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left 5 cols */}
-          <div className="lg:col-span-5 space-y-6">
-            <p className="mono-label text-cobalt">Free 30-Min Diagnostic</p>
-            <h2 className="h2-editorial text-ink">
-              Book your <em className="italic highlight-swipe is-active">free</em> diagnostic.
-            </h2>
-
-            <ul className="space-y-3.5 pt-2 text-[16px] text-ink-soft">
+    <section id="booking" ref={ref} className="squared-light section-pad bg-cobalt text-white">
+      <div className="wrap">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:sticky lg:top-28 lg:col-span-5">
+            <h2 data-split className="h2-editorial">{content.booking.heading}</h2>
+            <p data-rise className="mt-6 max-w-[42ch] text-[17px] leading-relaxed text-white/90">
+              Thirty minutes, live and one to one. Morning, afternoon and evening slots for the UK, US, Middle East and Pakistan.
+            </p>
+            <ul data-rise className="mt-8 grid gap-4 text-[17px]">
               {content.booking.checks.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span className="h-6 w-6 rounded-full bg-mint/15 text-mint flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-4 h-4" />
-                  </span>
-                  <span>{item}</span>
+                <li key={item} className="flex gap-3">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-highlighter" strokeWidth={3} />
+                  {item}
                 </li>
               ))}
             </ul>
-
-            {/* Time zone selector chips */}
-            <div className="pt-4 space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 mono-label text-[11px] text-muted">
-                <Globe2 className="w-3.5 h-3.5" />
-                <span>Supported Time Zones</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {content.booking.timeZones.map((tz) => (
-                  <button
-                    key={tz}
-                    type="button"
-                    onClick={() => setTimeZone(tz)}
-                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-mono border transition-colors cursor-pointer ${
-                      timeZone === tz
-                        ? 'bg-ink text-white border-ink'
-                        : 'bg-white text-ink-soft border-line hover:border-ink/40'
-                    }`}
-                  >
-                    {tz}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
-          {/* Right 7 cols: Calendly iframe OR interactive fallback scheduler */}
-          <div className="lg:col-span-7">
-            <div className="rounded-[24px] bg-white border border-line shadow-[0_24px_54px_-20px_rgba(14,17,22,0.14)] overflow-hidden">
+          <div data-rise className="lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl bg-white text-ink">
               {selectedPlan && (
-                <div className="px-6 py-3 bg-paper-2 border-b border-line flex items-center justify-between gap-3 text-[13px]">
+                <div className="flex items-center justify-between gap-3 bg-highlighter px-6 py-2 text-[15px] sm:px-9">
                   <span className="text-ink">
-                    Pre-selected plan: <strong className="text-cobalt">{selectedPlan}</strong>
+                    Your plan: <strong>{selectedPlan}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={onClearPlan}
-                    className="mono-label text-[10px] text-muted hover:text-ink cursor-pointer"
+                    className="py-2 text-[14px] font-medium underline"
                   >
                     Clear
                   </button>
@@ -127,152 +117,94 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
                   className="w-full min-h-[620px] border-0"
                 />
               ) : submitted ? (
-                <div className="p-8 sm:p-10 text-center space-y-5">
-                  <div className="h-14 w-14 rounded-full bg-mint/15 text-mint flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="font-display text-4xl text-ink">
-                    Diagnostic slot requested
-                  </h3>
-                  <p className="text-[16px] text-ink-soft max-w-md mx-auto">
-                    Thank you, <strong>{name}</strong>. We logged your preference for{' '}
-                    <strong>{curriculum}</strong> around{' '}
-                    <strong>{preferredSlot} ({timeZone})</strong>. Send a quick WhatsApp message to lock the live calendar invite immediately.
+                <div ref={doneRef} tabIndex={-1} className="p-6 outline-none sm:p-10" role="status">
+                  <h3 className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight">One last step, {name.trim().split(' ')[0]}</h3>
+                  <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-soft">
+                    Your request is ready: <strong className="text-ink">{day.full}, {preferredSlot} {timeZone}</strong> for {curriculum}. Send it on WhatsApp so Hamza can confirm the slot.
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                    <a
-                      href={whatsappConfirmUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-mint text-white font-medium text-[14px] hover:opacity-95 transition-opacity"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>Confirm via WhatsApp</span>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <a href={whatsappConfirmUrl} target="_blank" rel="noopener noreferrer" className="btn-primary bg-mint hover:bg-ink">
+                      <MessageCircle className="h-5 w-5" />
+                      Send on WhatsApp
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => setSubmitted(false)}
-                      className="h-12 px-6 rounded-full border border-line text-ink text-[14px] font-medium hover:bg-paper-2 transition-colors cursor-pointer"
-                    >
-                      Edit Details
+                    <button type="button" onClick={() => setSubmitted(false)} className="btn-secondary">
+                      Edit details
                     </button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5" noValidate>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-line">
-                    <div className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
-                      <Calendar className="w-4 h-4 text-cobalt" />
-                      <span>Schedule Free 30-Min Trial</span>
+                <form onSubmit={handleSubmit} className="grid gap-7 p-6 sm:p-9" noValidate>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="booking-name" className={label}>Parent or student name</label>
+                      <input id="booking-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ayesha Khan" className={`${field} h-13`} />
                     </div>
-                    <span className="mono-label text-[10px] text-muted">
-                      Set VITE_CALENDLY_URL to embed live Calendly
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="booking-name" className="mono-label text-[11px] text-ink-soft block">
-                        Parent / Student Name *
-                      </label>
-                      <input
-                        id="booking-name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Ayesha Khan"
-                        className="w-full h-11 rounded-xl border border-line bg-paper px-3.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-cobalt focus:bg-white transition-colors outline-none"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="booking-email" className="mono-label text-[11px] text-ink-soft block">
-                        Email Address *
-                      </label>
-                      <input
-                        id="booking-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className="w-full h-11 rounded-xl border border-line bg-paper px-3.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-cobalt focus:bg-white transition-colors outline-none"
-                      />
+                    <div>
+                      <label htmlFor="booking-email" className={label}>Email</label>
+                      <input id="booking-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={`${field} h-13`} />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="booking-curriculum" className="mono-label text-[11px] text-ink-soft block">
-                        Curriculum
-                      </label>
-                      <select
-                        id="booking-curriculum"
-                        value={curriculum}
-                        onChange={(e) => setCurriculum(e.target.value)}
-                        className="w-full h-11 rounded-xl border border-line bg-paper px-3 text-[15px] text-ink focus:border-cobalt focus:bg-white transition-colors outline-none"
-                      >
-                        <option>UK GCSE / IGCSE (Edexcel / AQA)</option>
-                        <option>Cambridge O-Level / IGCSE (4024)</option>
-                        <option>Additional Mathematics (4037)</option>
-                        <option>Cambridge A-Level (9709)</option>
-                        <option>Digital SAT Math</option>
-                        <option>AP Calculus AB / BC</option>
-                        <option>National Boards</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="mono-label text-[11px] text-ink-soft block">
-                        Preferred Slot ({timeZone.split(' ')[0]})
-                      </span>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {TIME_SLOTS.map((slot) => (
-                          <button
-                            key={slot}
-                            type="button"
-                            onClick={() => setPreferredSlot(slot)}
-                            className={`h-11 rounded-xl border text-[12px] font-mono tabular-nums transition-colors cursor-pointer ${
-                              preferredSlot === slot
-                                ? 'bg-cobalt text-white border-cobalt'
-                                : 'bg-paper text-ink border-line hover:border-cobalt/50'
-                            }`}
-                          >
-                            {slot}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                  <div>
+                    <label htmlFor="booking-curriculum" className={label}>Curriculum</label>
+                    <select id="booking-curriculum" value={curriculum} onChange={(e) => setCurriculum(e.target.value)} className={`${field} h-13`}>
+                      <option>UK GCSE / IGCSE (Edexcel / AQA / OCR)</option>
+                      <option>Cambridge IGCSE / O-Level (0580 / 4024)</option>
+                      <option>Additional Mathematics (4037)</option>
+                      <option>Cambridge A-Level (9709)</option>
+                      <option>US Common Core / Algebra / Pre-Calculus</option>
+                      <option>Digital SAT Math</option>
+                      <option>AP Calculus AB / BC</option>
+                      <option>National Boards (Matric / FSc / ICS)</option>
+                      <option>Grades 1–8 Foundation</option>
+                    </select>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="booking-notes" className="mono-label text-[11px] text-ink-soft block">
-                      Exam date or weak topics (optional)
-                    </label>
-                    <textarea
-                      id="booking-notes"
-                      rows={2}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="e.g. Sitting May/June 2027, struggling with circle theorems and trigonometry."
-                      className="w-full rounded-xl border border-line bg-paper p-3.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-cobalt focus:bg-white transition-colors outline-none resize-none"
-                    />
+                  <fieldset>
+                    <legend className={label}>Preferred day</legend>
+                    <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                      {days.map((d) => (
+                        <button key={d.key} type="button" aria-label={d.full} aria-pressed={day.key === d.key} onClick={() => setDay(d)} className={`${chip(day.key === d.key)} py-2.5`}>
+                          <span className="block text-[14px]">{d.weekday}</span>
+                          <span className="font-display block text-[24px] leading-tight">{d.date}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className={label}>Preferred time</legend>
+                    <div className="grid grid-cols-4 gap-2">
+                      {TIME_SLOTS.map((slot) => (
+                        <button key={slot} type="button" aria-pressed={preferredSlot === slot} onClick={() => setPreferredSlot(slot)} className={`${chip(preferredSlot === slot)} h-12 tabular-nums`}>
+                          {slot}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Time zone">
+                      {content.booking.timeZones.map((tz) => (
+                        <button key={tz} type="button" aria-pressed={timeZone === tz} onClick={() => setTimeZone(tz)} className={`${chip(timeZone === tz)} min-h-12 px-2 py-1.5 leading-tight`}>
+                          {tz}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <div>
+                    <label htmlFor="booking-notes" className={label}>Exam date or weak topics (optional)</label>
+                    <textarea id="booking-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Sitting May/June 2027, struggling with circle theorems and trigonometry." className={`${field} resize-none py-3`} />
                   </div>
 
-                  {error && (
-                    <p role="alert" className="text-[13px] font-medium text-pen-red">
-                      {error}
-                    </p>
-                  )}
+                  {error && <p role="alert" className="text-[16px] font-medium text-pen-red">{error}</p>}
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                    <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-                      <Clock className="w-4 h-4" />
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <span className="flex items-center gap-2 text-[15px] text-ink-soft">
+                      <Clock className="h-4 w-4" />
                       Replies within 12 hours
                     </span>
-                    <button type="submit" className="btn-primary cursor-pointer">
-                      <span>Request Free Trial</span>
-                      <ArrowRight className="w-4 h-4 btn-arrow" />
+                    <button type="submit" className="btn-primary">
+                      Request my free trial
+                      <ArrowRight className="btn-arrow h-4 w-4" />
                     </button>
                   </div>
                 </form>

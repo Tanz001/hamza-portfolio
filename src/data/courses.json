@@ -1,181 +1,58 @@
 {
-  "tabs": [
+  "curricula": [
     {
       "id": "uk",
-      "label": "UK GCSE",
-      "courses": [
-        {
-          "id": "gcse-higher",
-          "name": "Edexcel / AQA GCSE Higher",
-          "codes": "1MA1 · 8300",
-          "duration": "16–24 Weeks",
-          "highlights": [
-            "Algebra, quadratics, graphs & non-calculator fluency",
-            "Method-mark drills for Grade 7–9 problem solving",
-            "Timed Paper 1, 2 & 3 past-paper reviews"
-          ],
-          "outcome": "Target: Grade 7–9 readiness (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "igcse-uk",
-          "name": "Edexcel International GCSE",
-          "codes": "4MA1 (Higher)",
-          "duration": "16–28 Weeks",
-          "highlights": [
-            "Functions, calculus intro, vectors & trigonometry",
-            "Step-by-step rubric checks on multi-mark questions",
-            "Weekly examiner-style homework feedback"
-          ],
-          "outcome": "Target: Grade 8–9 fluency (Placeholder)",
-          "isPlaceholder": true
-        }
-      ]
+      "region": "UK National Curriculum",
+      "levels": "KS2, KS3 & GCSE",
+      "summary": "Years 5–11 | GCSE Mathematics (Foundation & Higher Tier) — Edexcel, AQA, OCR | 11+ Exam Prep.",
+      "tags": ["Edexcel", "AQA", "OCR", "11+"]
     },
     {
       "id": "cambridge",
-      "label": "Cambridge",
-      "courses": [
-        {
-          "id": "olevel-4024",
-          "name": "O/IGCSE Maths (4024)",
-          "codes": "CAIE 4024 · 0580",
-          "duration": "20–32 Weeks",
-          "highlights": [
-            "Complete Paper 1 (non-calculator) & Paper 2 coverage",
-            "Mensuration, circle theorems, loci & statistics",
-            "Examiner report pitfall walkthroughs"
-          ],
-          "outcome": "Target: A / A* consistency (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "add-maths-4037",
-          "name": "Additional Mathematics",
-          "codes": "CAIE 4037 · 0606",
-          "duration": "20–30 Weeks",
-          "highlights": [
-            "Logarithms, circular measure, permutations & vectors",
-            "Differentiation & integration with curve sketching",
-            "Smooth bridge into A-Level Pure Mathematics"
-          ],
-          "outcome": "Target: A* foundation (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "alevel-9709",
-          "name": "A-Level Pure / Stats / Mechanics",
-          "codes": "CAIE 9709 (P1, P3, S1, M1)",
-          "duration": "24–36 Weeks",
-          "highlights": [
-            "Proof, calculus, differential equations & complex numbers",
-            "Probability distributions, hypothesis tests & mechanics",
-            "Full past-paper series annotated with M1/A1 ticks"
-          ],
-          "outcome": "Target: A / A* exam command (Placeholder)",
-          "isPlaceholder": true
-        }
-      ]
+      "region": "Cambridge International (CAIE)",
+      "levels": "IGCSE to A-Level",
+      "summary": "IGCSE Math (0580) | O-Level Mathematics (4024) | Additional Mathematics (4037) | AS & A-Level Mathematics (9709 — Pure Math P1/P3, Mechanics M1, Statistics S1).",
+      "tags": ["0580", "4024", "4037", "9709"]
     },
     {
       "id": "usa",
-      "label": "USA",
-      "courses": [
-        {
-          "id": "digital-sat",
-          "name": "Digital SAT 750+",
-          "codes": "College Board DSAT",
-          "duration": "8–12 Weeks",
-          "highlights": [
-            "Adaptive Module 1 & Module 2 pacing drills",
-            "Built-in Desmos speed tactics for linear & quadratic items",
-            "Error-log analysis across all 4 math domains"
-          ],
-          "outcome": "Target: 750+ score band (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "ap-calculus",
-          "name": "AP Calculus AB / BC",
-          "codes": "AP Calc AB · BC",
-          "duration": "18–28 Weeks",
-          "highlights": [
-            "Limits, derivatives, FTC, series & parametric equations",
-            "FRQ rubric training (exact wording graders require)",
-            "Calculator & non-calculator mock sections"
-          ],
-          "outcome": "Target: AP score 4–5 (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "common-core",
-          "name": "Honors Algebra & Pre-Calculus",
-          "codes": "Common Core 9–12",
-          "duration": "12–24 Weeks",
-          "highlights": [
-            "Conceptual mastery of functions, trig & polynomials",
-            "Homework clarity + quiz/midterm exam prep",
-            "Visual graphing workflows in GeoGebra & Desmos"
-          ],
-          "outcome": "Target: Confident A-grade term (Placeholder)",
-          "isPlaceholder": true
-        }
-      ]
+      "region": "USA Curriculum & Standardized Tests",
+      "levels": "Grades 1–12 & College Board",
+      "summary": "Grades 1–10 Common Core | Algebra 1 & 2, Geometry, Pre-Calculus | Digital SAT Math (with Desmos Mastery) | AP Calculus AB & BC.",
+      "tags": ["Common Core", "Digital SAT", "AP Calculus"]
     },
     {
       "id": "national",
-      "label": "National Boards",
-      "courses": [
-        {
-          "id": "fbise-matric",
-          "name": "Matric / SSC Mathematics",
-          "codes": "FBISE · Punjab · Regional",
-          "duration": "16–28 Weeks",
-          "highlights": [
-            "Theorem proofs written with exact board marking structure",
-            "Algebra, matrices, trigonometry & geometry mastery",
-            "Solved model papers & past-board review sheets"
-          ],
-          "outcome": "Target: 90%+ board readiness (Placeholder)",
-          "isPlaceholder": true
-        },
-        {
-          "id": "hssc-fsc",
-          "name": "FSc / HSSC Mathematics",
-          "codes": "Part I & Part II",
-          "duration": "20–32 Weeks",
-          "highlights": [
-            "Complete textbook + conceptual problem extension",
-            "Vectors, conics, differentiation & integration drills",
-            "Entry-test (ECAT/NUST) shortcut strategies"
-          ],
-          "outcome": "Target: Strong board + test score (Placeholder)",
-          "isPlaceholder": true
-        }
-      ]
+      "region": "Foundational & National Boards",
+      "levels": "Grades 1–12 & FSc/ICS",
+      "summary": "Elementary & Middle School Math Bootcamp (Grades 1–8) | Matric (Grades 9–10) & Intermediate (FSc/ICS).",
+      "tags": ["Grades 1–8", "Matric", "FSc / ICS"]
     }
   ],
-  "bundles": [
+  "flagship": [
     {
-      "id": "bundle-o-igcse",
-      "name": "O/IGCSE Bundle",
-      "subtitle": "Complete syllabus + 10-year topical past papers + weekly mock scorecards.",
-      "saveTag": "Save 15% (Placeholder)",
-      "planParam": "O/IGCSE Bundle"
+      "id": "gcse-grade-9",
+      "name": "UK GCSE & IGCSE Grade 9 Intensive",
+      "detail": "Complete syllabus coverage + topical past paper & marking scheme mastery.",
+      "planParam": "GCSE & O-Level Mastery"
     },
     {
-      "id": "bundle-alevel-trio",
-      "name": "A-Level Trio Bundle",
-      "subtitle": "Pure Mathematics (P1/P3), Statistics (S1), and Mechanics (M1) integrated roadmap.",
-      "saveTag": "Save 18% (Placeholder)",
-      "planParam": "A-Level Trio Bundle"
+      "id": "alevel-9709",
+      "name": "Cambridge A-Level Mathematics Mastery (9709)",
+      "detail": "Deep conceptual & exam-technique coaching for P1, P3, M1, and S1.",
+      "planParam": "A-Level / SAT / AP Prep"
     },
     {
-      "id": "bundle-sat-750",
-      "name": "Digital SAT 750+ Bundle",
-      "subtitle": "Concept sprints, Desmos speed lab, and 6 full adaptive mock debriefs.",
-      "saveTag": "Save 12% (Placeholder)",
-      "planParam": "Digital SAT 750+ Bundle"
+      "id": "sat-750",
+      "name": "Digital SAT 750+ Score Booster",
+      "detail": "Adaptive Module 1 & 2 strategies, trap-avoidance drills, and 15-second Desmos shortcuts.",
+      "planParam": "A-Level / SAT / AP Prep"
+    },
+    {
+      "id": "foundation-bootcamp",
+      "name": "Grades 1–10 Math Foundation Bootcamp",
+      "detail": "Rebuilding arithmetic, fractions, ratios, and pre-algebra confidence from scratch.",
+      "planParam": "Foundation Booster"
     }
   ]
 }

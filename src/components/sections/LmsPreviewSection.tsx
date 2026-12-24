@@ -12,6 +12,7 @@ import {
   Video,
   XCircle,
 } from 'lucide-react';
+import content from '../../data/content.json';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 
 interface LmsPreviewSectionProps {
@@ -47,11 +48,11 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
   const sectionRef = useRef<HTMLElement>(null);
   const [activePanel, setActivePanel] = useState<PanelId>('modules');
 
-  // Pin & scrub panel switcher on desktop (>= 1024px)
+  // Sticky stage; scrolling steps through the panels on desktop (>= 1024px)
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px)', () => {
+    mm.add('(min-width: 1024px) and (min-height: 700px)', () => {
       if (prefersReducedMotion()) return;
 
       const ctx = gsap.context(() => {
@@ -61,9 +62,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
             scrollTrigger: {
               trigger: sectionRef.current,
               start: 'top top',
-              end: '+=110%',
-              pin: true,
-              scrub: 0.5,
+              end: 'bottom bottom',
               onUpdate: (self) => {
                 const idx = Math.min(
                   PANEL_ORDER.length - 1,
@@ -86,22 +85,23 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
     <section
       id="lms"
       ref={sectionRef}
-      className="bg-indigo-night text-paper py-20 lg:py-0 lg:min-h-screen flex items-center"
+      className="bg-indigo-night text-paper py-20 lg:tall:h-[230vh] lg:tall:py-0"
     >
-      <div className="mx-auto max-w-[1240px] w-full px-5 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div className="wrap lg:tall:sticky lg:tall:top-0 lg:tall:flex lg:tall:h-screen lg:tall:items-center">
+        <div className="grid w-full grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left 4 cols: Copy, perks, CTAs */}
           <div className="lg:col-span-4 space-y-6">
-            <p className="mono-label text-highlighter">Student LMS Portal</p>
-            <h2 className="h2-editorial text-paper">
-              Your child&rsquo;s{' '}
-              <em className="italic highlight-swipe-dark is-active">own learning portal.</em>
+            <h2 className="font-display text-[clamp(2.1rem,3.4vw,3.1rem)] leading-[1.03] tracking-[-0.035em] text-paper">
+              {content.lms.heading}
             </h2>
+            <p className="text-[15px] leading-relaxed text-paper/85">
+              {content.lms.summary}
+            </p>
 
             <ul className="space-y-2.5 text-[15px] text-paper/85">
               {PERKS.map((perk) => (
                 <li key={perk} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-mint shrink-0 mt-1" />
+                  <CheckCircle2 className="w-4 h-4 text-highlighter shrink-0 mt-1" />
                   <span>{perk}</span>
                 </li>
               ))}
@@ -111,39 +111,39 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
               <button
                 type="button"
                 onClick={onCreateAccount}
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-white text-indigo-night font-medium text-[14px] hover:bg-paper-2 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-highlighter text-ink font-semibold text-[15px] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span>Create Account</span>
+                <span>{content.lms.demoCta}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="text-[14px] font-medium text-highlighter hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                className="py-2 text-[15px] font-semibold text-white hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
               >
-                Student Login
+                {content.lms.loginCta}
               </button>
             </div>
           </div>
 
           {/* Right 8 cols: Browser-frame HTML/CSS Mockup */}
           <div className="lg:col-span-8">
-            <div className="rounded-[20px] overflow-hidden border border-white/15 bg-[#0D133A] shadow-[0_32px_70px_-24px_rgba(0,0,0,0.6)]">
+            <div className="rounded-[20px] overflow-hidden border border-white/15 bg-[#151C48] shadow-[0_32px_70px_-24px_rgba(0,0,0,0.6)]">
               {/* Browser Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-[#0A0F2E] border-b border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-[#1D2660] border-b border-white/10">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5" aria-hidden="true">
                     <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                   </div>
-                  <span className="mono-label text-[11px] text-paper/70">
+                  <span className="mono-label text-[13px] text-paper/70">
                     lms.hamzaqaiser.example
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-[12px] font-mono tabular-nums">
-                  <span className="text-mint">Completion: 74%</span>
+                <div className="flex flex-wrap items-center gap-4 text-[13px] font-mono tabular-nums">
+                  <span className="text-[#5FE0B0]">Completion: 74%</span>
                   <span className="hidden sm:inline text-white/30">|</span>
                   <span className="text-highlighter">Next live class in 02:14:09</span>
                 </div>
@@ -166,7 +166,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                             ? 'bg-cobalt text-white'
                             : item.panel
                               ? 'text-paper/75 hover:bg-white/5 hover:text-paper cursor-pointer'
-                              : 'text-paper/45 cursor-default'
+                              : 'text-paper/75 cursor-default'
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
@@ -184,12 +184,12 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                         <h3 className="font-display text-2xl text-paper">
                           Cambridge 9709 · Pure Mathematics 1
                         </h3>
-                        <span className="mono-label text-[10px] text-paper/60">Module view</span>
+                        <span className="mono-label text-[13px] text-paper/75">Module view</span>
                       </div>
                       {[
-                        { title: '01. Quadratics & Discriminant', done: '6/6 lessons', pct: 100 },
-                        { title: '02. Coordinate Geometry & Circles', done: '4/5 lessons', pct: 80 },
-                        { title: '03. Differentiation & Tangents', done: '2/6 lessons', pct: 34 },
+                        { title: 'Quadratics & Discriminant', done: '6/6 lessons', pct: 100 },
+                        { title: 'Coordinate Geometry & Circles', done: '4/5 lessons', pct: 80 },
+                        { title: 'Differentiation & Tangents', done: '2/6 lessons', pct: 34 },
                       ].map((mod) => (
                         <div
                           key={mod.title}
@@ -197,7 +197,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                         >
                           <div className="flex items-center justify-between gap-2 text-[14px]">
                             <span className="font-medium text-paper">{mod.title}</span>
-                            <span className="font-mono text-[11px] text-paper/65 tabular-nums">
+                            <span className="font-mono text-[13px] text-paper/75 tabular-nums">
                               {mod.done}
                             </span>
                           </div>
@@ -218,7 +218,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                         <h3 className="font-display text-2xl text-paper">
                           Upcoming Live Session
                         </h3>
-                        <span className="mono-label text-[10px] text-highlighter">Zoom + Whiteboard</span>
+                        <span className="mono-label text-[13px] text-highlighter">Zoom + Whiteboard</span>
                       </div>
 
                       <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-5 space-y-4">
@@ -231,7 +231,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                               Thu, 18:00 GMT · 60 min · 1-to-1 with Hamza Qaiser
                             </div>
                           </div>
-                          <span className="rounded-full bg-mint/20 text-mint font-mono text-[11px] px-3 py-1">
+                          <span className="rounded-full bg-[#5FE0B0]/20 text-[#5FE0B0] font-mono text-[13px] px-3 py-1">
                             Confirmed
                           </span>
                         </div>
@@ -254,11 +254,11 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                         <h3 className="font-display text-2xl text-paper">
                           Auto-Graded Topic Quiz
                         </h3>
-                        <span className="mono-label text-[10px] text-mint">Score: 8 / 10</span>
+                        <span className="mono-label text-[13px] text-[#5FE0B0]">Score: 8 / 10</span>
                       </div>
 
-                      <div className="rounded-xl border border-mint/40 bg-mint/10 p-4 flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-mint shrink-0 mt-0.5" />
+                      <div className="rounded-xl border border-[#5FE0B0]/40 bg-[#5FE0B0]/10 p-4 flex items-start gap-3">
+                        <CheckCircle2 className="w-5 h-5 text-[#5FE0B0] shrink-0 mt-0.5" />
                         <div className="text-[14px]">
                           <div className="font-medium text-paper">Q3 · Discriminant condition for two real roots</div>
                           <div className="text-paper/75 text-[13px] mt-0.5">
@@ -268,7 +268,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                       </div>
 
                       <div className="rounded-xl border border-pen-red/50 bg-pen-red/10 p-4 flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-pen-red shrink-0 mt-0.5" />
+                        <XCircle className="w-5 h-5 text-[#FF8088] shrink-0 mt-0.5" />
                         <div className="text-[14px]">
                           <div className="font-medium text-paper">Q7 · Inverse function domain restriction</div>
                           <div className="text-paper/75 text-[13px] mt-0.5">
@@ -285,7 +285,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                         <h3 className="font-display text-2xl text-paper">
                           Weekly Parent Scorecard
                         </h3>
-                        <span className="mono-label text-[10px] text-paper/65">Sample preview</span>
+                        <span className="mono-label text-[13px] text-paper/75">Sample preview</span>
                       </div>
 
                       <div className="grid grid-cols-3 gap-3">
@@ -298,7 +298,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                             key={stat.label}
                             className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5"
                           >
-                            <div className="mono-label text-[10px] text-paper/60">{stat.label}</div>
+                            <div className="mono-label text-[13px] text-paper/75">{stat.label}</div>
                             <div className="font-display text-2xl text-paper mt-1 tabular-nums">
                               {stat.val}
                             </div>
@@ -307,7 +307,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                       </div>
 
                       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                        <div className="mono-label text-[10px] text-paper/60 mb-3">
+                        <div className="mono-label text-[13px] text-paper/75 mb-3">
                           6-Week Method Mark Retention
                         </div>
                         <div className="flex items-end gap-2.5 h-24">
@@ -319,7 +319,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                                   style={{ height: `${h}%` }}
                                 />
                               </div>
-                              <span className="font-mono text-[10px] text-paper/55 tabular-nums">
+                              <span className="font-mono text-[13px] text-paper/75 tabular-nums">
                                 W{i + 1}
                               </span>
                             </div>
@@ -330,7 +330,7 @@ export function LmsPreviewSection({ onOpenLogin, onCreateAccount }: LmsPreviewSe
                   )}
 
                   {/* Footer hint inside mockup */}
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-paper/50">
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[13px] font-mono text-paper/75">
                     <span className="hidden lg:inline">Scroll or click sidebar to inspect views</span>
                     <span className="lg:hidden">Tap tabs below to preview portal views</span>
                     <span>Demo data</span>

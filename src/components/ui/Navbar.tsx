@@ -8,9 +8,10 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
+  { label: 'About', href: '#about', id: 'about' },
   { label: 'Method', href: '#method', id: 'method' },
   { label: 'Courses', href: '#courses', id: 'courses' },
-  { label: 'Study Vault', href: '#vault', id: 'vault' },
+  { label: 'Demos', href: '#vault', id: 'vault' },
   { label: 'Pricing', href: '#pricing', id: 'pricing' },
   { label: 'FAQ', href: '#faq', id: 'faq' },
 ];
@@ -19,6 +20,7 @@ export function Navbar({ onNavigate, onOpenLms }: NavbarProps) {
   const [hidden, setHidden] = useState(false);
   const [activeId, setActiveId] = useState<string>('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
 
   // Hide on scroll down, show on scroll up
   useEffect(() => {
@@ -30,6 +32,7 @@ export function Navbar({ onNavigate, onOpenLms }: NavbarProps) {
       ticking = true;
       window.requestAnimationFrame(() => {
         const currentY = window.scrollY;
+        setSolid(currentY > 60);
         if (mobileOpen) {
           setHidden(false);
         } else if (currentY > 120 && currentY > lastY + 8) {
@@ -42,6 +45,7 @@ export function Navbar({ onNavigate, onOpenLms }: NavbarProps) {
       });
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [mobileOpen]);
@@ -77,117 +81,105 @@ export function Navbar({ onNavigate, onOpenLms }: NavbarProps) {
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
     onNavigate(href);
   };
 
+  const light = solid || mobileOpen;
+
   return (
     <>
       <header
-        className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[1160px] h-16 rounded-full bg-white/85 backdrop-blur-md border border-line shadow-[0_8px_28px_-12px_rgba(14,17,22,0.12)] px-4 sm:px-6 flex items-center justify-between gap-4 transition-transform duration-350 ease-out ${
-          hidden ? '-translate-y-[140%]' : 'translate-y-0'
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-400 ease-out ${
+          hidden ? '-translate-y-full' : 'translate-y-0'
+        } ${light ? 'bg-white text-ink' : 'bg-transparent text-white'}`}
       >
-        {/* Left: Wordmark + small mono credential tag */}
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick('#top');
-          }}
-          className="inline-flex items-baseline gap-2.5 whitespace-nowrap shrink-0 group"
-          aria-label="Hamza Qaiser Home"
-        >
-          <span className="font-display text-[24px] leading-none text-ink tracking-tight">
-            {content.brand.name}
-          </span>
-          <span className="hidden lg:inline-block mono-label text-[10px] text-muted border-l border-line pl-2.5">
-            {content.brand.credentialTag}
-          </span>
-        </a>
+        <div className="wrap flex h-[72px] items-center justify-between gap-4">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('#top');
+            }}
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+            aria-label="Hamza Qaiser, back to top"
+          >
+            <svg viewBox="0 0 34 30" className="h-7 w-8" fill="none" aria-hidden="true">
+              <path d="M4 3C7 35 25 35 28 3" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+              <path d="M10 28 32 13" stroke={light ? '#2340F0' : '#E4FF45'} strokeWidth="3.4" strokeLinecap="round" />
+            </svg>
+            <span className="font-display text-[21px] leading-none">{content.brand.name}</span>
+          </a>
 
-        {/* Center: Navigation Links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-7"
-        >
-          {NAV_LINKS.map((link) => {
-            const isActive = activeId === link.id;
-            return (
-              <a
-                key={link.id}
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(link.href);
-                }}
-                className={`relative py-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                  isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
-                }`}
-              >
-                {link.label}
-                {isActive && (
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeId === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={link.href}
+                  aria-current={isActive ? 'true' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.href);
+                  }}
+                  className="group relative py-3 text-[15px] font-medium"
+                >
+                  {link.label}
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full bg-cobalt"
+                    className={`absolute inset-x-0 bottom-2 h-0.5 origin-left bg-current transition-transform duration-300 group-hover:scale-x-100 ${
+                      isActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
                   />
-                )}
-              </a>
-            );
-          })}
-        </nav>
+                </a>
+              );
+            })}
+          </nav>
 
-        {/* Right: Actions */}
-        <div className="hidden md:flex items-center gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenLms}
-            className="text-[14px] font-medium text-ink-soft hover:text-cobalt transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Student LMS
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('#booking')}
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-cobalt text-white text-[13px] font-medium hover:bg-cobalt-dark transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span>Book Free Trial</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Mobile Right */}
-        <div className="flex md:hidden items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleNavClick('#booking')}
-            className="inline-flex items-center h-9 px-3.5 rounded-full bg-cobalt text-white text-[12px] font-medium whitespace-nowrap shrink-0"
-          >
-            Book Trial
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-5">
+            <button type="button" onClick={onOpenLms} className="hidden py-3 text-[15px] font-medium lg:block">
+              Student portal
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('#booking')}
+              className={`h-11 whitespace-nowrap rounded-full px-5 text-[15px] font-semibold transition-colors ${
+                light ? 'bg-cobalt text-white hover:bg-ink' : 'bg-white text-ink hover:bg-highlighter'
+              }`}
+            >
+              Book a trial
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              className="grid h-11 w-11 place-items-center lg:hidden"
+            >
+              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Full-screen Paper Menu */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-paper flex flex-col justify-between px-6 pt-28 pb-10 md:hidden"
+          className="squared fixed inset-0 z-[45] flex flex-col justify-between overflow-y-auto bg-white px-5 pb-8 pt-24 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
         >
-          <nav className="flex flex-col gap-3">
-            {NAV_LINKS.map((link, idx) => (
+          <nav className="flex flex-col">
+            {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
                 href={link.href}
@@ -195,33 +187,26 @@ export function Navbar({ onNavigate, onOpenLms }: NavbarProps) {
                   e.preventDefault();
                   handleNavClick(link.href);
                 }}
-                style={{ transitionDelay: `${idx * 45}ms` }}
-                className="font-display text-5xl text-ink py-1.5 border-b border-line/70 flex items-center justify-between hover:text-cobalt transition-colors"
+                className="font-display py-2 text-[44px] leading-none text-ink"
               >
-                <span>{link.label}</span>
-                <span className="mono-label text-muted">0{idx + 1}</span>
+                {link.label}
               </a>
             ))}
           </nav>
-
-          <div className="space-y-4">
+          <div className="mt-8 grid gap-3">
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenLms();
               }}
-              className="w-full h-12 rounded-full border border-ink text-ink font-medium text-sm"
+              className="btn-secondary bg-white"
             >
-              Open Student LMS Preview
+              Student portal
             </button>
-            <button
-              type="button"
-              onClick={() => handleNavClick('#booking')}
-              className="btn-primary w-full"
-            >
-              <span>Book Free 30-Min Trial</span>
-              <ArrowRight className="w-4 h-4 btn-arrow" />
+            <button type="button" onClick={() => handleNavClick('#booking')} className="btn-primary">
+              Book a free 30-min trial
+              <ArrowRight className="btn-arrow h-4 w-4" />
             </button>
           </div>
         </div>

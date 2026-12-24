@@ -1,150 +1,196 @@
 {
   "brand": {
     "name": "Hamza Qaiser",
-    "credentialTag": "MPhil Math",
-    "eyebrow": "MPhil Mathematics · GCU Lahore",
+    "academy": "Global Online Mathematics Academy",
+    "credentialTag": "MPhil Math · GCU Lahore",
+    "eyebrow": "GLOBAL ONLINE MATHEMATICS ACADEMY",
     "availabilityNote": "Taking new students",
-    "portraitUrl": "/src/assets/images/hamza_portrait_1797771381191.jpg",
-    "portraitAlt": "Portrait of Hamza Qaiser, MPhil Mathematics tutor from GCU Lahore",
+    "portraitUrl": "/src/assets/images/hamza_portrait_1797771381191.webp",
+    "portraitAlt": "Portrait of Hamza Qaiser, MPhil Mathematics educator from GCU Lahore",
     "portraitIsPlaceholder": true,
     "email": "hello@hamzaqaiser.example",
     "whatsappNumber": "923000000000",
     "whatsappPrefill": "Hello Hamza, I'd like to book the Free 30-Min Diagnostic Trial for Mathematics.",
     "youtubeUrl": "https://youtube.com/@hamzaqaisermath-placeholder",
-    "lmsUrl": "https://lms.hamzaqaiser.example",
+    "lmsUrl": "/portal",
     "calendlyUrl": ""
   },
   "hero": {
-    "subheadline": "Live one-to-one tutoring for GCSE, IGCSE, A-Level and SAT, taught the way examiners award marks. Start with a free diagnostic and leave with a clear roadmap.",
-    "primaryCta": "Book Free 30-Min Trial",
-    "secondaryCta": "See a Worked Solution",
-    "trustRow": ["4+ YEARS", "4 CURRICULA", "UK / USA / UAE / PK", "FREE DIAGNOSTIC"],
-    "statChip": "Grade 4 → 8 in 5 months",
-    "statChipIsPlaceholder": true,
-    "badgeLabel": "GCU Lahore"
+    "headline": "Master mathematics with clarity and confidence",
+    "subheadline": "Hi, I'm Hamza Qaiser, an MPhil Mathematics specialist from GCU Lahore with 4 years of teaching experience. I help students worldwide turn complex equations into logical, stress-free problem-solving.",
+    "primaryCta": "Book a Free 30-Min Diagnostic Trial",
+    "secondaryCta": "Access Student LMS Portal",
+    "trustRow": ["4 years teaching", "UK · USA · Cambridge", "Grades 1–12 & SAT", "Free diagnostic"]
   },
   "trustStrip": {
-    "label": "TEACHING TO",
+    "label": "CURRICULA",
     "boards": [
       "Edexcel",
       "AQA",
-      "Cambridge 4024",
-      "4037",
-      "9709",
-      "SAT",
-      "AP",
-      "Common Core",
+      "OCR",
+      "Cambridge CAIE",
+      "US Common Core",
+      "College Board",
       "National Boards"
     ]
   },
-  "problem": {
-    "cards": [
-      {
-        "title": "Right answer, lost marks",
-        "body": "Missing method steps cost more marks than wrong answers.",
-        "markTag": "−2 M1"
-      },
-      {
-        "title": "Practice without feedback",
-        "body": "Hours of past papers, no one showing exactly where marks leak.",
-        "markTag": "0/4?"
-      },
-      {
-        "title": "Panic in the exam",
-        "body": "Timing and command words trip up students who understand the content.",
-        "markTag": "show work"
-      }
-    ],
-    "barCopy": "We fix all three in the first 30 minutes.",
-    "barCta": "Book the free diagnostic"
+  "about": {
+    "heading": "Meet your mentor, Hamza Qaiser",
+    "statement": "No student is bad at math. They simply haven't been taught the logic behind the formulas yet.",
+    "bio": "I am Hamza Qaiser, a dedicated Mathematics Educator holding an MPhil in Mathematics (2026) and a BS in Mathematics (2024) from Government College University (GCU), Lahore—one of the region's most prestigious institutions. With 4 years of hands-on teaching experience across reputable schools, coaching academies, and international online platforms, I mentor students across the UK, USA, Middle East, and Pakistan. Using interactive digital whiteboards, visual graphing tools like Desmos, and a structured Learning Management System (LMS), I recreate a focused, distraction-free classroom right on your screen.",
+    "languages": ["English (Fluent)", "Urdu (Native)"],
+    "counters": [
+      { "value": 4, "suffix": "+", "label": "Years Teaching" },
+      { "value": 4, "suffix": "", "label": "Regional Curricula" },
+      { "value": 4, "suffix": "", "label": "Student Regions" }
+    ]
+  },
+  "pillars": [
+    {
+      "title": "Concept-First, Zero-Cramming Method",
+      "body": "Every formula and theorem is broken down visually so students understand the \"why\" and can solve unfamiliar exam questions effortlessly."
+    },
+    {
+      "title": "Examiner Marking Scheme Mastery",
+      "body": "Students train with real past papers and official scoring rubrics (M1, A1, B1 method & accuracy marks) so they never lose easy points."
+    },
+    {
+      "title": "Interactive Digital Whiteboard & Graphing",
+      "body": "Live step-by-step problem solving paired with Desmos and GeoGebra visualizations."
+    },
+    {
+      "title": "Curriculum-Aligned Precision",
+      "body": "Lessons strictly follow the exact specification of Edexcel, AQA, OCR, Cambridge (CAIE), US Common Core, or College Board."
+    },
+    {
+      "title": "24/7 Student LMS Access",
+      "body": "Every enrolled student receives organized PDF revision notes, annotated worked solutions, recorded replays, and auto-graded quizzes."
+    },
+    {
+      "title": "Transparent Parent Progress Tracking",
+      "body": "Bi-weekly diagnostic updates covering topic mastery, speed, and mock exam performance."
+    }
+  ],
+  "faculty": {
+    "heading": "Teaching Faculty",
+    "name": "Hamza Qaiser",
+    "role": "Founder & Lead Mathematics Educator",
+    "qualifications": "MPhil in Mathematics (2026) & BS in Mathematics (2024) — Government College University (GCU), Lahore",
+    "experience": "4 Years (Schools, Coaching Academies & International 1-on-1 Online Tutoring)",
+    "languages": "English (Fluent), Urdu (Native)",
+    "stack": [
+      "Interactive Digital Whiteboard",
+      "Desmos Graphing Calculator",
+      "GeoGebra",
+      "Zoom / Google Meet",
+      "Dedicated Student LMS"
+    ]
   },
   "journey": [
     {
       "number": "01",
-      "title": "Free Trial",
-      "subtitle": "30 minutes, diagnostic, zero pressure.",
-      "detail": "We work through 3 calibrated exam problems live so both you and your child see exactly how concepts and method marks click together."
+      "title": "Free 30-Min Diagnostic Trial",
+      "subtitle": "Assess current grade level, spot exact conceptual gaps, and set target grades.",
+      "detail": "We work live through a structured diagnostic so both student and parent can see where understanding is secure and where method marks are slipping."
     },
     {
       "number": "02",
-      "title": "Custom Roadmap",
-      "subtitle": "A written plan for your syllabus and exam date.",
-      "detail": "Within 24 hours you receive a week-by-week topic sequence prioritized by exam weighting, current gaps, and past-paper milestones."
+      "title": "Custom Study Roadmap",
+      "subtitle": "Build a structured weekly schedule aligned with school syllabus and exam dates.",
+      "detail": "You receive a written plan that sequences topics by syllabus demand, remaining gaps, and the time left before tests."
     },
     {
       "number": "03",
-      "title": "Live Classes",
-      "subtitle": "Interactive sessions on a digital whiteboard.",
-      "detail": "One-to-one teaching using guided scaffolding, Desmos and GeoGebra visuals, and live M1/A1 examiner annotation on every worked line."
+      "title": "Live Interactive Sessions",
+      "subtitle": "Active 1-on-1 problem solving with annotated PDF notes shared immediately after class.",
+      "detail": "Each session uses a digital whiteboard, live working, and visual graphing so the classroom stays focused on your screen."
     },
     {
       "number": "04",
-      "title": "Weekly Tests",
-      "subtitle": "Auto-graded quizzes and a parent scorecard.",
-      "detail": "Timed mini-papers pinpoint remaining mark leaks early, and parents receive a clear summary of accuracy, speed, and next steps."
+      "title": "Weekly Testing & LMS Analytics",
+      "subtitle": "Timed weekend quizzes, assignments, and parent progress reports.",
+      "detail": "Students complete timed checks in the LMS, and parents receive clear updates on mastery, speed, and mock performance."
     }
   ],
-  "about": {
-    "bioParagraphs": [
-      "Most capable students do not struggle with intelligence — they struggle with translating understanding into examiner-ready working. During my BS (2024) and MPhil in Mathematics (2026) at Government College University, Lahore, I built a teaching framework around visual intuition first and formal rubric rigor second.",
-      "Every lesson feels calm, structured, and transparent. Parents always know which topics are secure, which method marks need attention, and exactly how we are pacing toward the exam date — whether your child is in London, Dubai, New York, or Lahore."
-    ],
-    "languages": ["English", "Urdu"],
-    "counters": [
-      { "value": 4, "suffix": "+", "label": "Years Teaching" },
-      { "value": 4, "suffix": "", "label": "Curricula" },
-      { "value": 4, "suffix": "", "label": "Countries" }
-    ],
-    "degrees": [
+  "support": {
+    "heading": "Learning Support for Every Starting Point",
+    "intro": "Lessons adapt to the student in front of me — rebuilding confidence where the foundations are shaky, and stretching students who are already aiming for the top of the grade range.",
+    "items": [
+      {
+        "title": "Differentiated Instruction for Struggling & High-Achieving Learners",
+        "body": "Struggling students get slower scaffolding, smaller steps, and repeated visual examples. High-achieving students get unfamiliar exam-style questions, tighter timing, and extension work beyond the textbook."
+      },
+      {
+        "title": "Foundation Rebuild When Gaps Appear",
+        "body": "If fractions, ratios, or pre-algebra are blocking later topics, we pause and repair those skills before pushing into the next syllabus chapter."
+      },
+      {
+        "title": "Exam Stretch for Grade 8–9 and A* Targets",
+        "body": "Students already secure on content practise the harder command words, multi-step questions, and mark-scheme language that separate a good grade from a top grade."
+      },
+      {
+        "title": "Urgent School Tests and Homework Help",
+        "body": "Students can upload school assignments or test topics in advance, so the next session targets exactly what the classroom teacher has set."
+      }
+    ]
+  },
+  "credentials": {
+    "heading": "Certifications & Qualifications",
+    "items": [
       {
         "id": "mphil",
-        "title": "MPhil Mathematics",
+        "title": "MPhil in Mathematics",
         "year": "2026",
-        "institution": "GCU Lahore",
-        "summary": "Postgraduate research training in pure and applied mathematics, informing structured diagnostic assessment and rigorous proof scaffolding.",
-        "statusNote": "Placeholder certificate preview — replace with scanned degree PDF/image."
+        "institution": "Government College University (GCU), Lahore",
+        "summary": "Postgraduate study in mathematics, used to build structured diagnostic assessment and rigorous explanation."
       },
       {
         "id": "bs",
-        "title": "BS Mathematics",
+        "title": "BS in Mathematics",
         "year": "2024",
-        "institution": "GCU Lahore",
-        "summary": "Four-year honours degree covering calculus, linear algebra, probability, differential equations, and mathematical modeling.",
-        "statusNote": "Placeholder certificate preview — replace with scanned degree PDF/image."
+        "institution": "Government College University (GCU), Lahore",
+        "summary": "Undergraduate training across calculus, algebra, probability, and mathematical modelling."
+      },
+      {
+        "id": "pedagogy",
+        "title": "Digital Pedagogy & Online Classroom Management",
+        "year": "Practice",
+        "institution": "Interactive Whiteboard & LMS Administration",
+        "summary": "Live online teaching with a shared whiteboard, recorded sessions, organised resources, and student progress tracking."
       }
-    ],
-    "skills": [
-      { "name": "Diagnostic Design", "value": 96 },
-      { "name": "Examiner Rubrics", "value": 98 },
-      { "name": "Desmos / GeoGebra", "value": 94 },
-      { "name": "Concept Scaffolding", "value": 95 }
-    ],
-    "stack": ["Zoom", "Google Meet", "Desmos", "GeoGebra", "Whiteboard", "Student LMS"]
+    ]
+  },
+  "lms": {
+    "heading": "Every lesson, note and quiz in one student portal",
+    "summary": "Enrolled and trial students receive a personal student dashboard featuring structured course modules, downloadable annotated PDFs, homework submissions, auto-graded MCQ quizzes, attendance logs, and class recordings.",
+    "loginCta": "Student Portal Login",
+    "demoCta": "Explore Demo Course"
   },
   "booking": {
+    "heading": "Book your free diagnostic",
     "checks": [
-      "We find exactly where marks are leaking",
-      "You get a written roadmap",
-      "No payment, no commitment"
+      "A structured diagnostic of current grade level and conceptual gaps",
+      "A written scorecard and target-grade conversation for parents",
+      "No payment required to start"
     ],
-    "timeZones": ["UK (GMT/BST)", "USA (EST/PST)", "UAE (GST)", "PKT (UTC+5)"]
+    "timeZones": ["UK (GMT/BST)", "USA (EST/PST)", "Middle East (GST)", "Pakistan (PKT)"]
   },
   "faq": [
     {
-      "q": "How does the free trial work?",
-      "a": "The 30-minute diagnostic runs live on Zoom or Google Meet. Your child works through a few targeted questions while I observe how they approach method steps and timing. Afterward, you receive a written roadmap — no pressure, no card required."
+      "q": "Which time zones do you accommodate?",
+      "a": "Morning, afternoon, and evening slots tailored for UK, US, Middle East, and Pakistani students."
     },
     {
-      "q": "Which curricula do you cover?",
-      "a": "I teach UK GCSE and IGCSE (Edexcel, AQA), Cambridge O-Level 4024, Additional Mathematics 4037, A-Level Mathematics 9709 (Pure, Statistics, and Mechanics), Digital SAT Math, AP Calculus AB/BC, Common Core, and national boards."
+      "q": "Do you provide study notes and past papers?",
+      "a": "Yes, every session includes annotated worked solution PDFs, custom worksheets, and board-specific past papers."
     },
     {
-      "q": "How are lessons delivered and tracked?",
-      "a": "All sessions are live 1-to-1 over Zoom or Google Meet with an interactive digital whiteboard, Desmos/GeoGebra visuals, and exam-style PDFs. Students and parents track recorded replays, auto-graded quizzes, attendance, and weekly scorecards inside the Student LMS."
+      "q": "How do you assess a new student's level?",
+      "a": "Through a structured 5-question diagnostic assessment during the trial lesson, followed by a written feedback scorecard for parents."
     },
     {
-      "q": "What are the rescheduling and refund terms?",
-      "a": "You can reschedule any lesson up to 12 hours in advance at zero cost. Monthly plans have no long-term lock-in — unused classes can roll over or be refunded pro-rata upon notice."
+      "q": "Can you help with urgent school tests or homework?",
+      "a": "Yes, students can upload school assignments or test topics in advance for targeted preparation."
     }
   ]
 }
