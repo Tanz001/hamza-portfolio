@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import pricingData from '../../data/pricing.json';
+import { pricingData } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 
 interface PricingSectionProps {

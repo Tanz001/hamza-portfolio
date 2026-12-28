@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import coursesData from '../../data/courses.json';
+import { coursesData } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 
 interface CoursesSectionProps {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 
 interface ConversionOverlayProps {
   onBookClick: () => void;

@@ -6,13 +6,15 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   FileCheck2,
   MessageSquare,
+  NotebookText,
   PlayCircle,
   Video,
   XCircle,
 } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 
 interface LmsPreviewSectionProps {
@@ -26,6 +28,8 @@ const SIDEBAR_ITEMS: { id: string; label: string; panel?: PanelId; icon: typeof 
   { id: 'modules', label: 'Modules', panel: 'modules', icon: BookOpen },
   { id: 'live', label: 'Live Classes', panel: 'live', icon: Video },
   { id: 'replays', label: 'Replays', icon: PlayCircle },
+  { id: 'tests', label: 'Tests', icon: ClipboardList },
+  { id: 'notes', label: 'Notes', icon: NotebookText },
   { id: 'quizzes', label: 'Quizzes', panel: 'quizzes', icon: ClipboardCheck },
   { id: 'assignments', label: 'Assignments', icon: FileCheck2 },
   { id: 'attendance', label: 'Attendance', icon: CalendarClock },

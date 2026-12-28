@@ -1,49 +1,22 @@
-import { useMemo, useState } from 'react';
-import {
-  BarChart3,
-  BookOpen,
-  CalendarClock,
-  CheckCircle2,
-  ClipboardCheck,
-  FileCheck2,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquare,
-  PlayCircle,
-  Video,
-  X,
-  XCircle,
-} from 'lucide-react';
-import {
-  attendance,
-  defaultAssignments,
-  liveClasses,
-  loadProgress,
-  modules,
-  quizQuestions,
-  replays,
-  saveProgress,
-  saveSession,
-  type PortalProgress,
-  type PortalSession,
-} from './portalData';
+import { useEffect, useState } from 'react';
+import { BarChart3, BookOpen, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, ExternalLink, FileCheck2, LayoutDashboard, MessageSquare, NotebookText, PlayCircle, Video, XCircle } from 'lucide-react';
+import { StudentAssignments } from './Assignments';
+import { useStoredFiles } from './fileStore';
+import { Overview } from './Overview';
+import { card, Conversation, PageTitle, PdfGroups, PdfRow, StoredRow } from './parts';
+import type { Student } from './portalData';
+import { DAY_NAMES, localTime, nextStart, untilText } from './schedule';
+import { Shell, type NavItem } from './Shell';
+import { attendanceRate, formatDate, homeworkFor, homeworkState, isFor, moduleProgress, safeLink, uid, unread, updateStudent, useData } from './store';
 
-type ViewId =
-  | 'overview'
-  | 'modules'
-  | 'live'
-  | 'replays'
-  | 'assignments'
-  | 'quizzes'
-  | 'attendance'
-  | 'reports'
-  | 'messages';
+export type ViewId = 'overview' | 'modules' | 'live' | 'tests' | 'notes' | 'replays' | 'assignments' | 'quizzes' | 'attendance' | 'reports' | 'messages';
 
-const NAV: { id: ViewId; label: string; icon: typeof BookOpen }[] = [
+const NAV: NavItem<ViewId>[] = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'modules', label: 'Modules', icon: BookOpen },
   { id: 'live', label: 'Live Classes', icon: Video },
+  { id: 'tests', label: 'Tests', icon: ClipboardList },
+  { id: 'notes', label: 'Notes', icon: NotebookText },
   { id: 'replays', label: 'Replays', icon: PlayCircle },
   { id: 'assignments', label: 'Assignments', icon: FileCheck2 },
   { id: 'quizzes', label: 'Quizzes', icon: ClipboardCheck },
@@ -51,456 +24,292 @@ const NAV: { id: ViewId; label: string; icon: typeof BookOpen }[] = [
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'messages', label: 'Messages', icon: MessageSquare },
 ];
+export const isView = (id: string | null): id is ViewId => NAV.some((item) => item.id === id);
+
+export const StatusBadge = ({ status }: { status: 'Present' | 'Late' | 'Absent' }) => (
+  <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${{ Present: 'bg-mint text-white', Late: 'bg-highlighter', Absent: 'bg-pen-red text-white' }[status]}`}>{status}</span>
+);
 
 interface PortalDashboardProps {
-  session: PortalSession;
+  student: Student;
+  preview: boolean;
+  initialView?: ViewId;
+  initialSection?: string;
   onLogout: () => void;
   onBackHome: () => void;
 }
 
-export function PortalDashboard({ session, onLogout, onBackHome }: PortalDashboardProps) {
-  const [view, setView] = useState<ViewId>('overview');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [progress, setProgress] = useState<PortalProgress>(() => loadProgress());
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState(progress.quizScore !== null);
-  const [draft, setDraft] = useState('');
-  const [homeworkNote, setHomeworkNote] = useState(progress.assignments['hw-1']?.note ?? '');
+export function PortalDashboard({ student, preview, initialView, initialSection, onLogout, onBackHome }: PortalDashboardProps) {
+  const data = useData();
+  const files = useStoredFiles();
+  const [view, setView] = useState<ViewId>(initialView ?? 'overview');
+  const newMessages = unread(student, 'teacher');
+  const due = homeworkFor(data, student).filter((h) => homeworkState(student, h.id).status === 'due').length;
+  const classes = data.schedule.filter((c) => isFor(c, student.id));
 
-  const persist = (next: PortalProgress) => {
-    setProgress(next);
-    saveProgress(next);
-  };
+  // Links from the website can open one part of a page, such as weekly tests.
+  useEffect(() => {
+    if (initialSection) document.getElementById(initialSection)?.scrollIntoView();
+  }, [initialSection]);
 
-  const completion = useMemo(() => {
-    const total = modules.reduce((sum, mod) => sum + mod.lessons.length, 0);
-    const done = modules.reduce(
-      (sum, mod) => sum + mod.lessons.filter((lesson) => lesson.done).length,
-      0
-    );
-    return Math.round((done / total) * 100);
-  }, []);
+  useEffect(() => {
+    if (view === 'messages' && newMessages && !preview) updateStudent(student.id, (s) => s.messages.forEach((m) => m.from === 'teacher' && (m.read = true)));
+  }, [view, newMessages, preview, student.id]);
 
   const go = (id: ViewId) => {
     setView(id);
-    setSidebarOpen(false);
-  };
-
-  const submitQuiz = () => {
-    const score = quizQuestions.reduce(
-      (sum, question) => sum + (answers[question.id] === question.answer ? 1 : 0),
-      0
-    );
-    persist({ ...progress, quizScore: score });
-    setQuizSubmitted(true);
-  };
-
-  const submitHomework = () => {
-    persist({
-      ...progress,
-      assignments: {
-        ...progress.assignments,
-        'hw-1': { status: 'submitted', note: homeworkNote.trim() || 'Worksheet uploaded.' },
-      },
-    });
-  };
-
-  const sendMessage = () => {
-    if (!draft.trim()) return;
-    persist({
-      ...progress,
-      messages: [
-        ...progress.messages,
-        {
-          id: `m-${Date.now()}`,
-          from: 'student',
-          text: draft.trim(),
-          time: 'Just now',
-        },
-      ],
-    });
-    setDraft('');
-  };
-
-  const logout = () => {
-    saveSession(null);
-    onLogout();
+    window.scrollTo(0, 0);
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink lg:grid lg:grid-cols-[260px_1fr]">
-      {sidebarOpen && (
-        <button
-          type="button"
-          aria-label="Close sidebar"
-          className="fixed inset-0 z-30 bg-ink/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+    <Shell
+      area="Student portal"
+      groups={[NAV.map((n) => ({ ...n, count: n.id === 'messages' ? newMessages : n.id === 'assignments' ? due : 0 }))]}
+      view={view}
+      onView={go}
+      person={student.name}
+      detail={student.year}
+      heading={student.course}
+      onHome={onBackHome}
+      onLogout={onLogout}
+      banner={
+        preview && (
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-highlighter px-4 py-2 text-[15px] sm:px-6 lg:px-9">
+            <span>You are seeing the portal as {student.name}.</span>
+            <button type="button" onClick={onLogout} className="min-h-11 font-semibold underline underline-offset-4">Back to admin</button>
+          </div>
+        )
+      }
+      action={
+        <button type="button" onClick={() => go('assignments')} className="h-11 whitespace-nowrap rounded-full bg-highlighter px-4 text-[14px] font-semibold sm:px-5">
+          Upload homework
+        </button>
+      }
+    >
+      {view === 'overview' && <Overview data={data} student={student} go={go} />}
+
+      {view === 'modules' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Course modules">Each module has its lessons and the PDFs that go with them.</PageTitle>
+          {data.modules.map((mod) => (
+            <article key={mod.id} className={card}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-display text-[24px] leading-tight">{mod.title}</h2>
+                <span className="text-[16px] font-semibold tabular-nums">{moduleProgress(mod, student)}%</span>
+              </div>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-paper-2">
+                <div className="h-full rounded-full bg-cobalt" style={{ width: `${moduleProgress(mod, student)}%` }} />
+              </div>
+              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr]">
+                <ul className="grid content-start gap-3">
+                  {mod.lessons.map((lesson) => {
+                    const done = student.lessonsDone.includes(lesson.id);
+                    return (
+                      <li key={lesson.id} className="flex items-center gap-3 text-[16px]">
+                        <CheckCircle2 className={`h-5 w-5 shrink-0 ${done ? 'text-mint' : 'text-[#AEB7DF]'}`} />
+                        {lesson.title}
+                        <span className="sr-only">{done ? ', done' : ', not done yet'}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="grid content-start gap-2">
+                  {mod.pdfs.map((pdf) => <PdfRow key={pdf.file} item={pdf} tone="tint" />)}
+                  {files.filter((f) => f.group === `module:${mod.id}`).map((f) => <StoredRow key={f.id} file={f} canRemove={false} />)}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
 
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[260px] bg-indigo-night text-paper flex flex-col transition-transform lg:static lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
-          <button type="button" onClick={onBackHome} className="text-left cursor-pointer">
-            <div className="font-display text-2xl leading-none">Hamza Qaiser</div>
-            <div className="text-[12px] text-paper/60 mt-1">Student portal</div>
-          </button>
-          <button
-            type="button"
-            className="lg:hidden h-9 w-9 rounded-full border border-white/15 flex items-center justify-center"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close menu"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      {view === 'tests' && (
+        <div className="grid grid-cols-1 gap-9">
+          <PageTitle title="Tests">Download a paper, sit it in one go, then send your work to Hamza.</PageTitle>
+          <PdfGroups prefix="tests" groups={data.tests} />
         </div>
+      )}
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Student portal">
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            const active = view === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => go(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium text-left cursor-pointer ${
-                  active ? 'bg-cobalt text-white' : 'text-paper/75 hover:bg-white/10 hover:text-paper'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-white/10 space-y-3">
-          <div>
-            <div className="text-[14px] font-medium">{session.name}</div>
-            <div className="text-[12px] text-paper/60">{session.year}</div>
-          </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full h-10 rounded-full border border-white/20 text-[13px] inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-white/10"
-          >
-            <LogOut className="w-4 h-4" />
-            Log out
-          </button>
+      {view === 'notes' && (
+        <div className="grid grid-cols-1 gap-9">
+          <PageTitle title="Notes">Everything you need to revise, ready to download or print.</PageTitle>
+          <PdfGroups prefix="notes" groups={data.notes} />
         </div>
-      </aside>
+      )}
 
-      <div className="min-w-0">
-        <header className="sticky top-0 z-20 bg-paper/90 backdrop-blur border-b border-line px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              className="lg:hidden h-10 w-10 rounded-full border border-line bg-white flex items-center justify-center"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open sidebar"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <div className="text-[15px] font-medium truncate">{session.course}</div>
-              <div className="text-[12px] text-muted truncate">{session.email}</div>
-            </div>
+      {view === 'live' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Live classes">The same slots every week, one to one with Hamza.</PageTitle>
+          <div className={card}>
+            <h2 className="font-display text-[24px]">Weekly schedule</h2>
+            <ol className="mt-4">
+              {[1, 2, 3, 4, 5, 6, 0].map((day) => {
+                const today = classes.filter((c) => c.day === day).sort((a, b) => a.time.localeCompare(b.time));
+                return (
+                  <li key={day} className="grid grid-cols-[92px_1fr] items-start gap-3 border-t border-line py-3 sm:grid-cols-[150px_1fr]">
+                    <span className={`pt-3 text-[16px] ${today.length ? 'font-semibold' : 'text-ink-soft'}`}>{DAY_NAMES[day]}</span>
+                    {today.length ? (
+                      <div className="grid grid-cols-1 gap-2">
+                        {today.map((c) => {
+                          const start = nextStart(c);
+                          return (
+                            <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-highlighter p-4">
+                              <div>
+                                <h3 className="text-[17px] font-semibold leading-snug">{c.title}</h3>
+                                <p className="mt-1 text-[15px]">{c.time} GMT, {c.minutes} minutes</p>
+                                <p className="text-[15px]">{localTime(start)} your time. {untilText(start)}</p>
+                              </div>
+                              {safeLink(c.link) && (
+                                <a href={safeLink(c.link)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-white hover:bg-cobalt">
+                                  Join class <ExternalLink className="h-4 w-4" />
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <span className="py-3 text-[16px] text-ink-soft">No class</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-          <div className="text-[13px] text-ink-soft whitespace-nowrap">
-            Completion {completion}%
-          </div>
-        </header>
+        </div>
+      )}
 
-        <main className="p-4 sm:p-6 lg:p-8 space-y-6 scroll-mt-20">
-          {view === 'overview' && (
-            <>
+      {view === 'replays' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Class recordings" />
+          {data.recordings.map((item) => (
+            <article key={item.id} className={`${card} flex flex-wrap items-center justify-between gap-4`}>
               <div>
-                <h1 className="font-display text-4xl">Welcome back, {session.name.split(' ')[0]}</h1>
-                <p className="text-[15px] text-ink-soft mt-2">
-                  Next live class: {liveClasses[0].title} · {liveClasses[0].when}
-                </p>
+                <h2 className="text-[17px] font-semibold">{item.title}</h2>
+                <p className="mt-1 text-[15px] text-ink-soft">{[item.topic, item.length].filter(Boolean).join(', ')}</p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                  { label: 'Course completion', value: `${completion}%` },
-                  { label: 'Latest quiz', value: progress.quizScore === null ? 'Not taken' : `${progress.quizScore} / 5` },
-                  { label: 'Attendance', value: '100%' },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-[18px] bg-white border border-line p-5">
-                    <div className="text-[13px] text-muted">{stat.label}</div>
-                    <div className="font-display text-3xl mt-1 tabular-nums">{stat.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <section className="rounded-[18px] bg-white border border-line p-5 space-y-3">
-                  <h2 className="font-display text-2xl">Due this week</h2>
-                  <p className="text-[15px] text-ink-soft">{defaultAssignments[0].title}</p>
-                  <button
-                    type="button"
-                    onClick={() => go('assignments')}
-                    className="text-[14px] font-medium text-cobalt cursor-pointer"
-                  >
-                    Open assignments
-                  </button>
-                </section>
-                <section className="rounded-[18px] bg-white border border-line p-5 space-y-3">
-                  <h2 className="font-display text-2xl">Continue learning</h2>
-                  <p className="text-[15px] text-ink-soft">{modules[2].title}</p>
-                  <button
-                    type="button"
-                    onClick={() => go('modules')}
-                    className="text-[14px] font-medium text-cobalt cursor-pointer"
-                  >
-                    Open modules
-                  </button>
-                </section>
-              </div>
-            </>
-          )}
-
-          {view === 'modules' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Course modules</h1>
-              {modules.map((mod) => (
-                <article key={mod.id} className="rounded-[18px] bg-white border border-line p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-[18px] font-medium">{mod.title}</h2>
-                    <span className="text-[13px] text-muted tabular-nums">{mod.progress}%</span>
-                  </div>
-                  <div className="mt-3 h-1.5 rounded-full bg-paper-2 overflow-hidden">
-                    <div className="h-full bg-cobalt rounded-full" style={{ width: `${mod.progress}%` }} />
-                  </div>
-                  <ul className="mt-4 space-y-2">
-                    {mod.lessons.map((lesson) => (
-                      <li key={lesson.title} className="flex items-center gap-2 text-[14px] text-ink-soft">
-                        <CheckCircle2 className={`w-4 h-4 ${lesson.done ? 'text-mint' : 'text-line'}`} />
-                        {lesson.title}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          )}
-
-          {view === 'live' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Live classes</h1>
-              {liveClasses.map((item) => (
-                <article key={item.id} className="rounded-[18px] bg-white border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-[18px] font-medium">{item.title}</h2>
-                    <p className="text-[14px] text-ink-soft mt-1">
-                      {item.when} · {item.duration} · 1-to-1 with Hamza Qaiser
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-mint/15 text-mint text-[12px] px-3 py-1 w-fit">
-                    {item.status}
-                  </span>
-                </article>
-              ))}
-            </div>
-          )}
-
-          {view === 'replays' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Class recordings</h1>
-              {replays.map((item) => (
-                <article key={item.id} className="rounded-[18px] bg-white border border-line p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-[17px] font-medium">{item.title}</h2>
-                    <p className="text-[13px] text-muted mt-1">
-                      {item.topic} · {item.length}
-                    </p>
-                  </div>
-                  <span className="text-[13px] text-cobalt">Replay ready</span>
-                </article>
-              ))}
-            </div>
-          )}
-
-          {view === 'assignments' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Homework</h1>
-              <article className="rounded-[18px] bg-white border border-line p-5 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-[18px] font-medium">{defaultAssignments[0].title}</h2>
-                    <p className="text-[13px] text-muted mt-1">{defaultAssignments[0].due}</p>
-                  </div>
-                  <span className="text-[12px] text-cobalt capitalize">
-                    {progress.assignments['hw-1']?.status ?? 'due'}
-                  </span>
-                </div>
-                <label htmlFor="hw-note" className="text-[13px] text-ink-soft block">
-                  Working notes or file name
-                </label>
-                <textarea
-                  id="hw-note"
-                  rows={3}
-                  value={homeworkNote}
-                  onChange={(e) => setHomeworkNote(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-paper p-3 text-[15px] outline-none focus:border-cobalt"
-                  placeholder="e.g. tangent-worksheet.pdf"
-                />
-                <button
-                  type="button"
-                  onClick={submitHomework}
-                  className="btn-primary cursor-pointer"
-                  disabled={progress.assignments['hw-1']?.status === 'submitted'}
-                >
-                  {progress.assignments['hw-1']?.status === 'submitted' ? 'Submitted' : 'Submit homework'}
-                </button>
-              </article>
-              <article className="rounded-[18px] bg-white border border-line p-5">
-                <h2 className="text-[18px] font-medium">{defaultAssignments[1].title}</h2>
-                <p className="text-[14px] text-ink-soft mt-2">
-                  Marked {defaultAssignments[1].score}. {progress.assignments['hw-2']?.note}
-                </p>
-              </article>
-            </div>
-          )}
-
-          {view === 'quizzes' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Auto-graded quiz</h1>
-              <p className="text-[15px] text-ink-soft">Five questions on method marks, quadratics, and exam habits.</p>
-              {quizQuestions.map((question, index) => (
-                <article key={question.id} className="rounded-[18px] bg-white border border-line p-5 space-y-3">
-                  <h2 className="text-[16px] font-medium">
-                    Q{index + 1}. {question.prompt}
-                  </h2>
-                  <div className="space-y-2">
-                    {question.options.map((option, optionIndex) => {
-                      const selected = answers[question.id] === optionIndex;
-                      const correct = quizSubmitted && optionIndex === question.answer;
-                      const wrong = quizSubmitted && selected && optionIndex !== question.answer;
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          disabled={quizSubmitted}
-                          onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: optionIndex }))}
-                          className={`w-full text-left rounded-xl border px-3 py-2.5 text-[14px] cursor-pointer ${
-                            correct
-                              ? 'border-mint bg-mint/10'
-                              : wrong
-                                ? 'border-pen-red bg-pen-red/10'
-                                : selected
-                                  ? 'border-cobalt bg-cobalt/5'
-                                  : 'border-line bg-paper'
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {quizSubmitted && (
-                    <p className="text-[13px] text-ink-soft inline-flex items-start gap-2">
-                      {answers[question.id] === question.answer ? (
-                        <CheckCircle2 className="w-4 h-4 text-mint mt-0.5" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-pen-red mt-0.5" />
-                      )}
-                      {question.hint}
-                    </p>
-                  )}
-                </article>
-              ))}
-              {!quizSubmitted ? (
-                <button type="button" onClick={submitQuiz} className="btn-primary cursor-pointer">
-                  Submit quiz
-                </button>
+              {safeLink(item.link) ? (
+                <a href={safeLink(item.link)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-cobalt px-5 text-[15px] font-semibold text-white hover:bg-ink">
+                  <PlayCircle className="h-5 w-5" /> Watch
+                </a>
               ) : (
-                <p className="text-[16px] font-medium">
-                  Score: {progress.quizScore} / {quizQuestions.length}
-                </p>
+                <span className="text-[15px] text-ink-soft">Link coming soon</span>
               )}
-            </div>
-          )}
+            </article>
+          ))}
+          {!data.recordings.length && <p className={card}>No recordings yet.</p>}
+        </div>
+      )}
 
-          {view === 'attendance' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Attendance log</h1>
-              <div className="rounded-[18px] bg-white border border-line overflow-hidden">
-                {attendance.map((row) => (
-                  <div key={row.date} className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line last:border-b-0">
-                    <div>
-                      <div className="text-[15px] font-medium">{row.topic}</div>
-                      <div className="text-[13px] text-muted">{row.date}</div>
-                    </div>
-                    <span className="text-[13px] text-mint">{row.status}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+      {view === 'assignments' && <StudentAssignments student={student} />}
+      {view === 'quizzes' && <Quiz student={student} />}
 
-          {view === 'reports' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Parent progress report</h1>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                  { label: 'Attendance', value: '100%' },
-                  { label: 'Quiz', value: progress.quizScore === null ? 'Pending' : `${Math.round((progress.quizScore / 5) * 100)}%` },
-                  { label: 'Mock pace', value: 'On track' },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-[18px] bg-white border border-line p-5">
-                    <div className="text-[13px] text-muted">{stat.label}</div>
-                    <div className="font-display text-3xl mt-1">{stat.value}</div>
+      {view === 'attendance' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Attendance" />
+          <div className={card}>
+            {student.attendance.length ? (
+              [...student.attendance].sort((a, b) => b.date.localeCompare(a.date)).map((row) => (
+                <div key={row.id} className="flex items-center justify-between gap-3 border-b border-line py-4 last:border-b-0">
+                  <div>
+                    <p className="text-[16px] font-semibold">{row.topic}</p>
+                    <p className="text-[14px] text-ink-soft">{formatDate(row.date)}</p>
                   </div>
-                ))}
-              </div>
-              <article className="rounded-[18px] bg-white border border-line p-5">
-                <h2 className="font-display text-2xl">Topic notes for parents</h2>
-                <p className="text-[15px] text-ink-soft mt-3 leading-relaxed">
-                  Quadratics are secure. Circle equations are nearly complete. Differentiation still needs timed practice on stationary points before the next mock.
-                </p>
-              </article>
-            </div>
-          )}
+                  <StatusBadge status={row.status} />
+                </div>
+              ))
+            ) : (
+              <p className="text-[16px] text-ink-soft">No classes recorded yet.</p>
+            )}
+          </div>
+        </div>
+      )}
 
-          {view === 'messages' && (
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl">Messages</h1>
-              <div className="rounded-[18px] bg-white border border-line p-5 space-y-3 min-h-[280px]">
-                {progress.messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 text-[14px] ${
-                      message.from === 'teacher'
-                        ? 'bg-paper-2 text-ink'
-                        : 'bg-cobalt text-white ml-auto'
-                    }`}
-                  >
-                    <p>{message.text}</p>
-                    <p className={`text-[11px] mt-1 ${message.from === 'teacher' ? 'text-muted' : 'text-white/70'}`}>
-                      {message.from === 'teacher' ? 'Hamza' : 'You'} · {message.time}
-                    </p>
-                  </div>
-                ))}
+      {view === 'reports' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Parent progress report" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {[
+              ['Attendance', attendanceRate(student) === null ? 'No classes yet' : `${attendanceRate(student)}%`],
+              ['Last quiz', student.quiz ? `${student.quiz.score} / ${student.quiz.total}` : 'Not taken yet'],
+              ['Pace', student.pace || 'Not set'],
+            ].map(([label, value]) => (
+              <div key={label} className={card}>
+                <p className="text-[15px] text-ink-soft">{label}</p>
+                <p className="font-display mt-1 text-[28px] leading-tight">{value}</p>
               </div>
-              <div className="flex gap-2">
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Ask about homework or the next class"
-                  className="flex-1 h-12 rounded-full border border-line bg-white px-4 text-[15px] outline-none focus:border-cobalt"
-                />
-                <button type="button" onClick={sendMessage} className="btn-primary cursor-pointer">
-                  Send
-                </button>
-              </div>
-            </div>
+            ))}
+          </div>
+          <article className={card}>
+            <h2 className="font-display text-[24px]">Notes for parents</h2>
+            <p className="mt-3 max-w-[68ch] whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">{student.parentNote || 'Hamza will add a note here after the next review.'}</p>
+          </article>
+        </div>
+      )}
+
+      {view === 'messages' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Messages" />
+          <Conversation
+            messages={student.messages}
+            me="student"
+            otherName="Hamza"
+            placeholder="Ask about homework or the next class"
+            onSend={(text) => updateStudent(student.id, (s) => s.messages.push({ id: uid(), from: 'student', text, at: Date.now(), read: false }))}
+          />
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+function Quiz({ student }: { student: Student }) {
+  const { quiz } = useData();
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const done = student.quiz;
+  const shown = done?.answers ?? answers;
+  const missing = quiz.filter((q) => answers[q.id] === undefined).length;
+
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      <PageTitle title="Quiz">{quiz.length ? 'Pick one answer for each question. It is marked straight away.' : 'There is no quiz at the moment.'}</PageTitle>
+      {done && <p className="font-display rounded-2xl bg-cobalt p-6 text-[28px] text-white">You scored {done.score} out of {done.total}</p>}
+      {quiz.map((q, index) => (
+        <fieldset key={q.id} className={card}>
+          <legend className="float-left mb-4 w-full text-[17px] font-semibold">{index + 1}. {q.prompt}</legend>
+          <div className="clear-both grid grid-cols-1 gap-2">
+            {q.options.map((option, i) => {
+              const mine = shown[q.id] === i;
+              const look = done && i === q.answer ? 'border-mint bg-mint/10' : done && mine ? 'border-pen-red bg-pen-red/10' : mine ? 'border-cobalt bg-cobalt/10' : 'border-line';
+              return (
+                <label key={i} className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-2 text-[16px] ${done ? '' : 'cursor-pointer hover:border-cobalt'} ${look}`}>
+                  <input type="radio" name={q.id} checked={mine} disabled={!!done} onChange={() => setAnswers((a) => ({ ...a, [q.id]: i }))} className="h-5 w-5 accent-cobalt" />
+                  {option}
+                </label>
+              );
+            })}
+          </div>
+          {done && (
+            <p className="mt-4 flex gap-2 text-[15px]">
+              {shown[q.id] === q.answer ? <CheckCircle2 className="h-5 w-5 shrink-0 text-mint" /> : <XCircle className="h-5 w-5 shrink-0 text-pen-red" />}
+              {q.hint}
+            </p>
           )}
-        </main>
-      </div>
+        </fieldset>
+      ))}
+      {!done && !!quiz.length && (
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            disabled={!!missing}
+            onClick={() => updateStudent(student.id, (s) => (s.quiz = { score: quiz.filter((q) => answers[q.id] === q.answer).length, total: quiz.length, answers, at: Date.now() }))}
+            className="btn-primary"
+          >
+            Submit quiz
+          </button>
+          {!!missing && <p className="text-[15px] text-ink-soft">{missing} left to answer</p>}
+        </div>
+      )}
     </div>
   );
 }

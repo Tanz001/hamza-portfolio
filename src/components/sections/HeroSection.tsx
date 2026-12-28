@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 import { LiveGraph } from '../ui/LiveGraph';
 
@@ -56,7 +56,7 @@ export function HeroSection({ onBookClick, onOpenLms }: HeroSectionProps) {
 
           <div className="hero-in mt-9 flex items-center gap-4">
             <span className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white">
-              <img src={content.brand.portraitUrl} alt="" width={64} height={64} className="h-full w-full origin-[50%_50%] scale-[2.2] object-cover object-top" />
+              <img src={content.brand.avatarUrl} alt="" width={64} height={64} className="h-full w-full object-cover" />
             </span>
             <p className="text-[15px] leading-snug text-white/85">
               <strong className="block font-semibold text-white">{content.brand.name}</strong>

@@ -1,5 +1,5 @@
 import { Award } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 
 export function CredentialsSection() {
   return (

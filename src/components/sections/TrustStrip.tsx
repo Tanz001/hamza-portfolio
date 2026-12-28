@@ -1,4 +1,4 @@
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 
 export function TrustStrip() {
   const boards = content.trustStrip.boards;

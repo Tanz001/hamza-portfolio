@@ -1,0 +1,48 @@
+{
+  "categories": [
+    {
+      "id": "foundation",
+      "tab": "Foundation",
+      "title": "Foundation & Basics Bootcamp",
+      "intro": "For Grades 4–10, O-Level and GCSE students whose arithmetic, fractions, signs or basic algebra need rebuilding.",
+      "courses": [
+        { "id": "1a", "name": "Zero-to-Hero Math Basics", "level": "Grades 4–8", "duration": "1 month", "classes": "12 live classes, 3 a week", "covers": ["Integers and + / − signs", "Fractions, decimals and percentages", "Ratio and word problems"], "usd": "$75", "pkr": "PKR 8,500" },
+        { "id": "1b", "name": "Pre-GCSE / Pre-Algebra Mastery", "level": "Grades 7–10", "duration": "2 months", "classes": "24 live classes, 3 a week", "covers": ["Complete basics", "Equations and factorisation", "Graphs and geometry foundations"], "usd": "$140", "pkr": "PKR 16,000" }
+      ]
+    },
+    {
+      "id": "modules",
+      "tab": "Full papers",
+      "title": "Subject & Module-Wise Courses",
+      "intro": "For students who want complete preparation for one paper or module.",
+      "courses": [
+        { "id": "2a", "name": "A-Level Pure Mathematics 1 (P1)", "level": "Cambridge 9709", "duration": "6 weeks", "classes": "18 live classes", "covers": ["Full P1 coverage", "Topical past papers"], "usd": "$135", "pkr": "PKR 15,000" },
+        { "id": "2b", "name": "A-Level Pure Mathematics 3 (P3)", "level": "Cambridge 9709", "duration": "8 weeks", "classes": "24 live classes", "covers": ["Complex numbers", "Calculus", "Vectors"], "usd": "$175", "pkr": "PKR 19,500" },
+        { "id": "2c", "name": "A-Level Mechanics (M1) / Stats (S1)", "level": "Cambridge 9709", "duration": "5 weeks each", "classes": "15 live classes", "covers": ["Choose M1 or S1", "Past paper drills"], "usd": "$115", "pkr": "PKR 13,000" },
+        { "id": "2d", "name": "Digital SAT Math 750+ Complete", "level": "USA College Board", "duration": "6 weeks", "classes": "18 live classes", "covers": ["Desmos hacks", "4 mock tests"], "usd": "$150", "pkr": "PKR 17,000" }
+      ]
+    },
+    {
+      "id": "boosters",
+      "tab": "Topic boosters",
+      "title": "Single-Topic Rapid Boosters",
+      "intro": "Fix one weak chapter without taking a whole course. Every booster includes live classes, a daily short assignment and a topical past paper pack.",
+      "courses": [
+        { "id": "3a", "name": "Quadratics & Graphs Booster", "level": "GCSE / O-Level / SAT", "duration": "1.5 weeks", "classes": "4 live classes", "covers": ["Daily short assignment", "Topical past paper pack"], "usd": "$35", "pkr": "PKR 4,000" },
+        { "id": "3b", "name": "Trigonometry & CAST Diagrams Booster", "level": "GCSE / O-Level / A-Level", "duration": "1.5 weeks", "classes": "4 live classes", "covers": ["Daily short assignment", "Topical past paper pack"], "usd": "$35", "pkr": "PKR 4,000" },
+        { "id": "3c", "name": "Differentiation & Integration Booster", "level": "A-Level / AP Calculus", "duration": "2 weeks", "classes": "5 live classes", "covers": ["Daily short assignment", "Topical past paper pack"], "usd": "$45", "pkr": "PKR 5,000" },
+        { "id": "3d", "name": "Vectors & Circle Theorems Booster", "level": "IGCSE / O-Level", "duration": "1.5 weeks", "classes": "4 live classes", "covers": ["Daily short assignment", "Topical past paper pack"], "usd": "$35", "pkr": "PKR 4,000" }
+      ]
+    },
+    {
+      "id": "tests",
+      "tab": "Test series",
+      "title": "Exam-Ready Past Paper Test Series",
+      "intro": "For students who have finished the syllabus and now need timed tests, examiner marking and mistake analysis.",
+      "courses": [
+        { "id": "4a", "name": "Alternate-Day Topical Test Series", "level": "Mon, Wed and Fri", "duration": "3 weeks", "classes": "9 timed tests", "covers": ["Official M1, A1, B1 marking", "20-min live error review after every 3 tests"], "usd": "$55", "pkr": "PKR 6,500" },
+        { "id": "4b", "name": "Daily Full-Paper Mock Marathon", "level": "Monday to Friday", "duration": "2 weeks", "classes": "10 full past papers", "covers": ["Full timed exam simulation", "Detailed parent scorecard and grade prediction"], "usd": "$85", "pkr": "PKR 9,500" }
+      ]
+    }
+  ]
+}

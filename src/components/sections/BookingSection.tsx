@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 
 interface BookingSectionProps {

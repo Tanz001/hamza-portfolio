@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play } from 'lucide-react';
-import vaultData from '../../data/vault.json';
+import { PopularCoursesSection } from './PopularCoursesSection';
+import { vaultData } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 import { gsap, preparePenPaths, prefersReducedMotion } from '../../lib/gsap';
 import { KaTeXMath } from '../ui/KaTeXMath';
@@ -8,11 +9,18 @@ import { Modal } from '../ui/Modal';
 import { PenCircle, PenCross, PenTick } from '../ui/RedPenMarks';
 
 interface StudyVaultSectionProps {
-  onBookClick: () => void;
+  onSelectPlan: (planName: string) => void;
+  onOpenPortal: (query: string) => void;
 }
 
 type VideoItem = (typeof vaultData.videos)[number];
-type MaterialItem = (typeof vaultData.materials)[number];
+
+/** Where each handout lives inside the student portal. */
+const PORTAL_TARGET: Record<string, string> = {
+  Assessment: 'view=tests&at=diagnostic',
+  'Worked solutions': 'view=notes&at=worked',
+  Quizzes: 'view=tests&at=weekly',
+};
 type Mode = 'student' | 'examiner';
 
 const WORKING: Record<Mode, { latex: string; mark: string; note: string; ok: boolean }[]> = {
@@ -67,12 +75,11 @@ function Handout({ kind }: { kind: string }) {
   );
 }
 
-export function StudyVaultSection({ onBookClick }: StudyVaultSectionProps) {
+export function StudyVaultSection({ onSelectPlan, onOpenPortal }: StudyVaultSectionProps) {
   const [mode, setMode] = useState<Mode>('student');
   const [seen, setSeen] = useState(false);
   const [shown, setShown] = useState<VideoItem>(vaultData.videos[1]);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
-  const [activeMaterial, setActiveMaterial] = useState<MaterialItem | null>(null);
   const ref = useRef<HTMLElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   useReveal(ref);
@@ -164,6 +171,8 @@ export function StudyVaultSection({ onBookClick }: StudyVaultSectionProps) {
         </div>
       </div>
 
+      <PopularCoursesSection onSelectPlan={onSelectPlan} />
+
       <div className="wrap section-pad">
         <h2 data-split className="h2-editorial max-w-[12em]">Watch a lesson before you book one</h2>
 
@@ -219,12 +228,15 @@ export function StudyVaultSection({ onBookClick }: StudyVaultSectionProps) {
         </h3>
         <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
           {vaultData.materials.map((item, i) => (
-            <button key={item.id} type="button" data-rise onClick={() => setActiveMaterial(item)} className="group block text-left">
+            <button key={item.id} type="button" data-rise onClick={() => onOpenPortal(PORTAL_TARGET[item.kind])} className="group block text-left">
               <span className={`block overflow-hidden rounded-2xl ${['bg-paper-2', 'bg-cobalt', 'bg-ink'][i]}`}>
                 <Handout kind={item.kind} />
               </span>
               <span className="mt-5 block text-[19px] font-semibold leading-snug group-hover:text-cobalt">{item.title}</span>
               <span className="mt-2 block text-[16px] leading-relaxed text-ink-soft">{item.detail}</span>
+              <span className="mt-3 inline-flex items-center gap-2 text-[16px] font-semibold text-cobalt">
+                Open in the portal <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
             </button>
           ))}
         </div>
@@ -267,31 +279,6 @@ export function StudyVaultSection({ onBookClick }: StudyVaultSectionProps) {
               </div>
             )}
             <p className="text-[15px] text-ink-soft">{activeVideo.summary}</p>
-          </div>
-        )}
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(activeMaterial)}
-        onClose={() => setActiveMaterial(null)}
-        title={activeMaterial?.title ?? 'Study material'}
-      >
-        {activeMaterial && (
-          <div className="space-y-4">
-            <p className="text-[15px] text-ink-soft leading-relaxed">
-              {activeMaterial.detail} Sample packs are shared during the free diagnostic so you can see the exact notes your child would receive.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMaterial(null);
-                onBookClick();
-              }}
-              className="btn-primary cursor-pointer"
-            >
-              <span>Request samples in the free trial</span>
-              <ArrowRight className="w-4 h-4 btn-arrow" />
-            </button>
           </div>
         )}
       </Modal>

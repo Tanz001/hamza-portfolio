@@ -76,7 +76,10 @@ function MarketingSite({ navigate }: { navigate: (to: string) => void }) {
         <MethodSection />
         <SubjectsSection onSeeCourses={() => scrollTo('#courses', -1)} />
         <CoursesSection onSelectPlan={handleSelectPlan} />
-        <StudyVaultSection onBookClick={handleBookClick} />
+        <StudyVaultSection
+          onSelectPlan={handleSelectPlan}
+          onOpenPortal={(query) => navigate(`/portal?demo=1&${query}`)}
+        />
         <JourneySection />
         <PricingSection onSelectPlan={handleSelectPlan} />
         <SupportSection />

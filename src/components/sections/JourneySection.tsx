@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 import { ScrollTrigger, prefersReducedMotion } from '../../lib/gsap';
 

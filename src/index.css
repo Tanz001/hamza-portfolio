@@ -249,6 +249,32 @@
   color: var(--color-ink);
 }
 
+/* Course cards when the category changes */
+@keyframes course-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+.course-in {
+  animation: course-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Scrolls normally, without showing a scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes ring-draw {
+  from { stroke-dasharray: 0 100; }
+}
+
+.ring-draw {
+  animation: ring-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 /* Boards strip */
 @keyframes strip {
   to { transform: translateX(-50%); }
@@ -299,7 +325,9 @@
 .group:hover .draw-grow { transform: scale(1.12); }
 
 @media (prefers-reduced-motion: reduce) {
-  .strip { animation: none; }
+  .strip,
+  .course-in,
+  .ring-draw { animation: none; }
   .strip-wrap { overflow-x: auto; }
   .hl-draw { background-size: 100% 78%; transition: none; }
   .draw-shift { transition: none; }

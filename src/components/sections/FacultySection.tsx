@@ -8,7 +8,7 @@ import {
   UserRound,
   Video,
 } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 
 const STACK_ICONS = [PenTool, Calculator, Compass, Video, Laptop];
 

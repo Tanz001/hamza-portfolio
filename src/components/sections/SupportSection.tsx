@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 
 /** What a parent would say, in the order of content.support.items. */

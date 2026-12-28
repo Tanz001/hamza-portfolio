@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 

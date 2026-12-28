@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import content from '../../data/content.json';
+import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 
@@ -53,10 +53,10 @@ export function AboutSection() {
           <img
             src={content.brand.portraitUrl}
             alt={content.brand.portraitAlt}
-            width={896}
-            height={1200}
+            width={960}
+            height={821}
             loading="lazy"
-            className="h-full w-full scale-[1.16] object-cover"
+            className="h-full w-full scale-[1.16] object-cover object-[48%_50%]"
           />
         </figure>
 

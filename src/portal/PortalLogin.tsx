@@ -1,13 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import content from '../data/content.json';
-import {
-  DEMO_EMAIL,
-  DEMO_PASSWORD,
-  demoStudent,
-  saveSession,
-  type PortalSession,
-} from './portalData';
+import { content } from '../data/site';
+import { DEMO_CODE, DEMO_EMAIL } from './portalData';
+import { useData, type PortalSession } from './store';
 
 interface PortalLoginProps {
   onLoggedIn: (session: PortalSession) => void;
@@ -19,18 +14,14 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const enter = (session: PortalSession) => {
-    saveSession(session);
-    onLoggedIn(session);
-  };
+  const { students } = useData();
+  const demo = students.find((x) => x.email === DEMO_EMAIL && x.active);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
-      enter(demoStudent);
-      return;
-    }
-    setError('Use the demo student login below, or book a diagnostic to receive enrolment access.');
+    const student = students.find((x) => x.email.trim().toLowerCase() === email.trim().toLowerCase() && !!x.code && x.code === password);
+    if (student?.active) onLoggedIn({ role: 'student', studentId: student.id });
+    else setError(student ? 'This account is paused. Please message Hamza.' : 'That email and access code do not match. Ask Hamza for your code, or open the demo below.');
   };
 
   return (
@@ -52,7 +43,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
             {content.lms.summary}
           </p>
         </div>
-        <p className="text-[13px] text-paper/50">GCU Lahore · UK · USA · Cambridge</p>
+        <p className="text-[15px] text-paper/50">GCU Lahore · UK · USA · Cambridge</p>
       </section>
 
       <section className="flex items-center justify-center p-6 sm:p-10">
@@ -74,7 +65,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <label htmlFor="portal-email" className="text-[13px] font-medium text-ink-soft block">
+              <label htmlFor="portal-email" className="text-[15px] font-medium text-ink-soft block">
                 Email
               </label>
               <input
@@ -86,8 +77,8 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="portal-password" className="text-[13px] font-medium text-ink-soft block">
-                Password
+              <label htmlFor="portal-password" className="text-[15px] font-medium text-ink-soft block">
+                Access code
               </label>
               <input
                 id="portal-password"
@@ -98,7 +89,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
               />
             </div>
             {error && (
-              <p role="alert" className="text-[13px] text-pen-red">
+              <p role="alert" className="text-[15px] text-pen-red">
                 {error}
               </p>
             )}
@@ -110,17 +101,24 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
 
           <div className="rounded-[16px] border border-line bg-white p-4 space-y-3">
             <p className="text-[14px] text-ink-soft">
-              Demo login: <span className="font-mono text-[13px] text-ink">{DEMO_EMAIL}</span> /{' '}
-              <span className="font-mono text-[13px] text-ink">{DEMO_PASSWORD}</span>
+              Demo login: <span className="font-mono text-[15px] text-ink">{DEMO_EMAIL}</span> /{' '}
+              <span className="font-mono text-[15px] text-ink">{DEMO_CODE}</span>
             </p>
             <button
               type="button"
-              onClick={() => enter(demoStudent)}
+              disabled={!demo}
+              onClick={() => demo && onLoggedIn({ role: 'student', studentId: demo.id })}
               className="w-full h-11 rounded-full border border-ink text-[14px] font-medium hover:bg-ink hover:text-white transition-colors cursor-pointer"
             >
               Explore demo course
             </button>
           </div>
+          <p className="text-[15px] text-ink-soft">
+            Teacher?{' '}
+            <button type="button" onClick={() => onLoggedIn({ role: 'teacher' })} className="py-2 font-semibold text-cobalt underline underline-offset-4">
+              Open the admin dashboard
+            </button>
+          </p>
         </div>
       </section>
     </div>

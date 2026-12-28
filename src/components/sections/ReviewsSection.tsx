@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import reviewsData from '../../data/reviews.json';
+import { reviewsData } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 
