@@ -27,7 +27,7 @@ function MarkCard({ student, homework, state, files }: { student: Student; homew
       {state.note && <p className="mt-3 text-[16px]">“{state.note}”</p>}
       <div className="mt-4 grid grid-cols-1 gap-2">
         {work.map((f) => <StoredRow key={f.id} file={f} canRemove={false} tone="white" />)}
-        {!work.length && <p className="text-[15px] text-ink-soft">No file in this browser.</p>}
+        {!work.length && <p className="text-[15px] text-ink-soft">No file uploaded yet.</p>}
       </div>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[150px_1fr]">
         <div>

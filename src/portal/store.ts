@@ -1,40 +1,151 @@
 import { useSyncExternalStore } from 'react';
+import { supabase, supabaseConfigured, throwIf } from '../lib/supabase';
 import { startingData, type Homework, type HomeworkState, type PortalData, type Student } from './portalData';
+import { fetchPortalData, persistPortal } from './remote';
 
 /**
  * One store for the whole portal, shared by the admin and the students.
- *
- * It is saved in this browser only. A server can replace `read` and `write`
- * without changing any screen.
+ * Reads and writes go to Supabase. Screens keep using the same helpers.
  */
-const DATA_KEY = 'hq-portal-data';
-const SESSION_KEY = 'hq-portal-session';
+const PREVIEW_KEY = 'hq-portal-preview';
 
 export type PortalSession = { role: 'student' | 'teacher'; studentId?: string; preview?: boolean };
+
+const emptyData = (): PortalData => ({ ...startingData(), announcement: '', students: [], modules: [], schedule: [], tests: [], notes: [], homework: [], quiz: [], recordings: [] });
 
 export const isPortalData = (value: unknown): value is PortalData => {
   const v = value as PortalData;
   return !!v && v.version === 1 && [v.students, v.modules, v.schedule, v.tests, v.notes, v.homework, v.quiz, v.recordings].every(Array.isArray);
 };
 
-function read(): PortalData {
-  try {
-    const saved = JSON.parse(localStorage.getItem(DATA_KEY) ?? 'null');
-    if (isPortalData(saved)) return saved;
-  } catch {
-    /* fall through to the starting data */
-  }
-  return startingData();
-}
-
-let data = read();
+let data = emptyData();
+let committed = data;
+let role: 'teacher' | 'student' | null = null;
+let session: PortalSession | null = null;
+let ready = false;
+let saving: Promise<void> = Promise.resolve();
+let timer = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
+export const getData = () => data;
+export const getSession = () => session;
+export const portalReady = () => ready;
+
+async function readProfile() {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+  const { data: profile, error } = await supabase.from('profiles').select('role, student_id, active').eq('id', auth.user.id).maybeSingle();
+  throwIf(error);
+  if (!profile?.active) return null;
+  if (profile.role === 'teacher') return { role: 'teacher' as const };
+  if (profile.role === 'student' && profile.student_id) return { role: 'student' as const, studentId: profile.student_id as string };
+  return null;
+}
+
+function previewId() {
+  try {
+    return sessionStorage.getItem(PREVIEW_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function reloadPortal() {
+  if (!supabaseConfigured) {
+    data = emptyData();
+    committed = data;
+    emit();
+    return;
+  }
+  const profile = await readProfile();
+  role = profile?.role ?? null;
+  if (!profile) {
+    data = emptyData();
+    committed = data;
+    session = null;
+    emit();
+    return;
+  }
+  data = await fetchPortalData();
+  committed = structuredClone(data);
+  const preview = profile.role === 'teacher' ? previewId() : null;
+  session = preview && data.students.some((student) => student.id === preview)
+    ? { role: 'student', studentId: preview, preview: true }
+    : profile.role === 'teacher'
+      ? { role: 'teacher' }
+      : { role: 'student', studentId: profile.studentId };
+  emit();
+}
+
+export async function bootPortal() {
+  try {
+    await reloadPortal();
+  } catch (error) {
+    console.error(error);
+    data = emptyData();
+    committed = data;
+    session = null;
+  } finally {
+    ready = true;
+    emit();
+  }
+}
+
+export async function signInPortal(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) throw new Error('That email and access code do not match. Ask Hamza for your code, or open the demo below.');
+  const profile = await readProfile();
+  if (!profile) {
+    await supabase.auth.signOut();
+    throw new Error('This account is paused. Please message Hamza.');
+  }
+  sessionStorage.removeItem(PREVIEW_KEY);
+  await reloadPortal();
+  return session;
+}
+
+export async function signOutPortal() {
+  sessionStorage.removeItem(PREVIEW_KEY);
+  await supabase.auth.signOut();
+  session = null;
+  role = null;
+  data = emptyData();
+  committed = data;
+  emit();
+}
+
+async function flush() {
+  if (!role) return;
+  const next = structuredClone(data);
+  const previous = committed;
+  if (JSON.stringify(previous) === JSON.stringify(next)) return;
+  try {
+    await persistPortal(previous, next, role);
+    committed = next;
+  } catch (error) {
+    console.error(error);
+    await reloadPortal();
+    throw error;
+  }
+}
+
+function scheduleSave() {
+  window.clearTimeout(timer);
+  const wait = role === 'teacher' ? 350 : 0;
+  saving = saving.then(() => new Promise<void>((resolve, reject) => {
+    timer = window.setTimeout(() => {
+      flush().then(resolve).catch(reject);
+    }, wait);
+  })).catch((error) => {
+    console.error(error);
+  });
+}
+
 export function replaceData(next: PortalData) {
-  localStorage.setItem(DATA_KEY, JSON.stringify(next));
   data = next;
   emit();
+  scheduleSave();
 }
 export function update(change: (draft: PortalData) => void) {
   const next = structuredClone(data);
@@ -46,15 +157,7 @@ export const updateStudent = (id: string, change: (student: Student) => void) =>
     const student = d.students.find((s) => s.id === id);
     if (student) change(student);
   });
-export const getData = () => data;
-export const resetData = () => replaceData(startingData());
-
-// An admin tab and a student tab in the same browser stay in step.
-window.addEventListener('storage', (e) => {
-  if (e.key !== DATA_KEY) return;
-  data = read();
-  emit();
-});
+export const resetData = () => reloadPortal();
 
 export const useData = () =>
   useSyncExternalStore((fn) => {
@@ -62,21 +165,29 @@ export const useData = () =>
     return () => listeners.delete(fn);
   }, getData);
 
+export const usePortalSession = () =>
+  useSyncExternalStore((fn) => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }, getSession);
+
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
 export function loadSession(): PortalSession | null {
-  try {
-    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as PortalSession | null;
-    if (s?.role === 'teacher') return s;
-    return s?.studentId && data.students.some((x) => x.id === s.studentId) ? s : null;
-  } catch {
-    return null;
-  }
+  return session;
 }
-export function saveSession(session: PortalSession | null) {
-  if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  else sessionStorage.removeItem(SESSION_KEY);
+export function saveSession(next: PortalSession | null) {
+  if (next?.preview && next.studentId) sessionStorage.setItem(PREVIEW_KEY, next.studentId);
+  else sessionStorage.removeItem(PREVIEW_KEY);
+  if (next?.preview && next.studentId) session = next;
+  else if (!next && session?.preview) session = { role: 'teacher' };
+  else session = next;
+  emit();
 }
+
+window.addEventListener('focus', () => {
+  if (role && JSON.stringify(committed) === JSON.stringify(data)) void reloadPortal().catch((error) => console.error(error));
+});
 
 /* Small questions the screens ask about the data */
 export const isFor = (item: { studentIds: string[] }, id: string) => !item.studentIds.length || item.studentIds.includes(id);

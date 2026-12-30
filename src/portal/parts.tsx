@@ -79,7 +79,7 @@ export function Uploader({ group, label, title, note, onDone }: { group: string;
       try {
         await addFile(file, { group, title, note });
       } catch {
-        problems.push(`${file.name} could not be saved. This browser may be out of space or in private mode.`);
+        problems.push(`${file.name} could not be saved. Please try again.`);
       }
     }
     setError(problems.join(' '));

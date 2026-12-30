@@ -1,17 +1,14 @@
 /**
- * Website content: the JSON files, with the admin's edits applied on top.
- *
- * Edits are kept in this browser (localStorage). The exported objects are
- * changed in place, so every section picks them up the next time it is shown.
+ * Website content: the JSON files, with the teacher's saved edits applied on top.
+ * Edits live in Supabase, so every visitor sees the same site.
  */
+import { supabase, supabaseConfigured, throwIf } from '../lib/supabase';
 import contentJson from './content.json';
 import coursesJson from './courses.json';
 import popularJson from './popularCourses.json';
 import pricingJson from './pricing.json';
 import reviewsJson from './reviews.json';
 import vaultJson from './vault.json';
-
-const SITE_KEY = 'hq-site-content';
 
 export const content = structuredClone(contentJson);
 export const coursesData = structuredClone(coursesJson);
@@ -38,16 +35,9 @@ const fromFiles = {
 };
 export type SiteEdits = typeof fromFiles;
 
-function readSaved(): Partial<SiteEdits> {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SITE_KEY) ?? '{}');
-    return saved && typeof saved === 'object' ? saved : {};
-  } catch {
-    return {};
-  }
-}
+let saved: Partial<SiteEdits> = {};
 
-export const readSite = (): SiteEdits => structuredClone({ ...fromFiles, ...readSaved() });
+export const readSite = (): SiteEdits => structuredClone({ ...fromFiles, ...saved });
 
 function apply() {
   const s = readSite();
@@ -62,23 +52,39 @@ function apply() {
   vaultData.videos.forEach((v, i) => Object.assign(v, s.videos[i]));
 }
 
+async function writeSite() {
+  if (!supabaseConfigured) return;
+  throwIf((await supabase.from('site_content').upsert({ id: 1, payload: saved })).error);
+}
+
+export async function loadSite() {
+  if (!supabaseConfigured) {
+    apply();
+    return;
+  }
+  try {
+    const { data, error } = await supabase.from('site_content').select('payload').eq('id', 1).maybeSingle();
+    throwIf(error);
+    saved = data?.payload && typeof data.payload === 'object' ? data.payload as Partial<SiteEdits> : {};
+    apply();
+  } catch {
+    saved = {};
+    apply();
+  }
+}
+
 /** Saves one part. Only parts that were edited are stored, so the rest still follows the JSON files. */
 export function saveSite<K extends keyof SiteEdits>(part: K, value: SiteEdits[K]) {
-  localStorage.setItem(SITE_KEY, JSON.stringify({ ...readSaved(), [part]: value }));
+  saved = { ...saved, [part]: value };
   apply();
+  void writeSite().catch((error) => console.error(error));
 }
 
-export const exportSite = readSaved;
-export function replaceSite(saved: Partial<SiteEdits>) {
-  localStorage.setItem(SITE_KEY, JSON.stringify(saved));
+export const exportSite = () => structuredClone(saved);
+export function replaceSite(next: Partial<SiteEdits>) {
+  saved = next && typeof next === 'object' ? next : {};
   apply();
+  void writeSite().catch((error) => console.error(error));
 }
 
-try {
-  apply();
-} catch {
-  // Saved edits that no longer fit the page must never stop the site from opening.
-  localStorage.removeItem(SITE_KEY);
-  apply();
-}
-window.addEventListener('storage', (e) => e.key === SITE_KEY && apply());
+apply();

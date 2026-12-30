@@ -27,7 +27,7 @@ export function AdminWebsite() {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:gap-5">
-      <PageTitle title="Website">Changes are saved as you type. Open the website from this browser to see them.</PageTitle>
+      <PageTitle title="Website">Changes are saved as you type. Visitors see them on the live website.</PageTitle>
       <div role="group" aria-label="Part of the website" className="flex flex-wrap gap-2">
         {TABS.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${tab === id ? 'bg-ink text-white' : 'bg-white hover:bg-line'}`}>{label}</button>

@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { isView, PortalDashboard } from './PortalDashboard';
 import { PortalLogin } from './PortalLogin';
-import { DEMO_EMAIL } from './portalData';
-import { getData, loadSession, saveSession, useData, type PortalSession } from './store';
+import { DEMO_CODE, DEMO_EMAIL } from './portalData';
+import { portalReady, saveSession, signInPortal, signOutPortal, useData, usePortalSession, type PortalSession } from './store';
 
 const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 
@@ -12,35 +12,48 @@ interface PortalAppProps {
 
 export function PortalApp({ onBackHome }: PortalAppProps) {
   const data = useData();
-  const [session, setSession] = useState<PortalSession | null>(() => loadSession());
+  const session = usePortalSession();
+  const [booting, setBooting] = useState(!portalReady());
 
   // Read before the effect below tidies the address bar.
   const [target] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const view = params.get('view');
-    return { view: isView(view) ? view : undefined, section: params.get('at') ?? undefined };
+    return { demo: params.get('demo') === '1', view: isView(view) ? view : undefined, section: params.get('at') ?? undefined, previewLink: params.has('view') };
   });
 
   const enter = (next: PortalSession | null) => {
-    saveSession(next);
-    setSession(next);
+    if (!next) void signOutPortal();
+    else saveSession(next);
     window.scrollTo(0, 0);
   };
 
   useEffect(() => {
     document.title = 'Student Portal — Hamza Qaiser Mathematics';
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('demo') === '1') {
-      const demo = getData().students.find((s) => s.email === DEMO_EMAIL && s.active);
-      // A website link to a student page also opens for a signed-in admin, as a preview.
-      const current = loadSession();
-      if (demo && (!current || (current.role === 'teacher' && params.has('view')))) enter({ role: 'student', studentId: demo.id, preview: current?.role === 'teacher' });
-      window.history.replaceState({}, '', '/portal');
-    }
+    const open = async () => {
+      if (target.demo) {
+        const current = session;
+        if (current?.role === 'teacher' && target.previewLink) {
+          const demo = data.students.find((s) => s.email === DEMO_EMAIL && s.active);
+          if (demo) saveSession({ role: 'student', studentId: demo.id, preview: true });
+        } else if (!current) {
+          try {
+            await signInPortal(DEMO_EMAIL, DEMO_CODE);
+          } catch {
+            /* The login page stays open if the demo account is missing. */
+          }
+        }
+        window.history.replaceState({}, '', '/portal');
+      }
+      setBooting(false);
+    };
+    void open();
     return () => {
       document.title = 'Hamza Qaiser — Global Online Mathematics Academy | GCSE, A-Level & SAT';
     };
   }, []);
+
+  if (booting || !portalReady()) return <div className="min-h-screen bg-paper" />;
 
   if (session?.role === 'teacher') {
     return (
@@ -51,7 +64,7 @@ export function PortalApp({ onBackHome }: PortalAppProps) {
   }
 
   const student = data.students.find((s) => s.id === session?.studentId && (s.active || session?.preview));
-  if (!student) return <PortalLogin onLoggedIn={enter} onBackHome={onBackHome} />;
+  if (!student) return <PortalLogin onLoggedIn={() => window.scrollTo(0, 0)} onBackHome={onBackHome} />;
 
   return (
     <PortalDashboard

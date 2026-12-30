@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { supabase, throwIf } from '../lib/supabase';
 
 /**
- * Uploaded files, kept in this browser's IndexedDB.
- *
- * There is no server yet, so a file uploaded on one device is not visible on
- * another. To go live, keep these three functions and point them at real storage.
+ * Uploaded files, kept in Supabase Storage.
  */
 export type StoredFile = {
   id: string;
@@ -15,32 +13,31 @@ export type StoredFile = {
   name: string;
   size: number;
   createdAt: number;
-  blob: Blob;
+  blob?: Blob;
+  path: string;
 };
 
 export const MAX_BYTES = 20 * 1024 * 1024;
 export const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx';
 const CHANGED = 'hq-files-changed';
+const BUCKET = 'portal-files';
 
-function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open('hq-portal', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('files', { keyPath: 'id' });
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction('files', mode);
-      const request = work(tx.objectStore('files'));
-      tx.oncomplete = () => {
-        db.close();
-        resolve(request.result);
-      };
-      tx.onabort = tx.onerror = () => {
-        db.close();
-        reject(tx.error);
-      };
-    };
-  });
+const MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+const changed = () => window.dispatchEvent(new Event(CHANGED));
+
+function storagePath(group: string, id: string, name: string) {
+  const safe = name.replace(/[^\w.\-]+/g, '_');
+  return `${group.split(':').join('/')}/${id}-${safe}`;
 }
 
 /** Returns a message for the user when the file cannot be accepted. */
@@ -53,55 +50,96 @@ export function checkFile(file: File): string | null {
 }
 
 export async function addFile(file: File, meta: { group: string; title?: string; note?: string }) {
-  await run('readwrite', (store) =>
-    store.put({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      group: meta.group,
-      title: meta.title?.trim() || file.name.replace(/\.[^.]+$/, ''),
-      note: meta.note?.trim() ?? '',
-      name: file.name,
-      size: file.size,
-      createdAt: Date.now(),
-      blob: file,
-    } satisfies StoredFile)
-  );
-  window.dispatchEvent(new Event(CHANGED));
+  const id = crypto.randomUUID();
+  const path = storagePath(meta.group, id, file.name);
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const mime = file.type || MIME[ext] || 'application/octet-stream';
+  const uploaded = await supabase.storage.from(BUCKET).upload(path, file, { contentType: mime, upsert: false });
+  throwIf(uploaded.error);
+  const { data: auth } = await supabase.auth.getUser();
+  const saved = await supabase.from('portal_files').insert({
+    id,
+    group_key: meta.group,
+    title: meta.title?.trim() || file.name.replace(/\.[^.]+$/, ''),
+    note: meta.note?.trim() ?? '',
+    original_name: file.name,
+    storage_path: path,
+    mime,
+    size_bytes: file.size,
+    uploaded_by: auth.user?.id ?? null,
+  });
+  if (saved.error) {
+    await supabase.storage.from(BUCKET).remove([path]);
+    throwIf(saved.error);
+  }
+  changed();
 }
 
 export async function renameFile(file: StoredFile, title: string, note: string) {
-  await run('readwrite', (store) => store.put({ ...file, title, note }));
-  window.dispatchEvent(new Event(CHANGED));
+  throwIf((await supabase.from('portal_files').update({ title, note }).eq('id', file.id)).error);
+  changed();
+}
+
+async function listFiles() {
+  const { data, error } = await supabase.from('portal_files').select('*').order('created_at');
+  throwIf(error);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    group: row.group_key,
+    title: row.title,
+    note: row.note,
+    name: row.original_name,
+    size: row.size_bytes,
+    createdAt: Date.parse(row.created_at),
+    path: row.storage_path,
+  })) satisfies StoredFile[];
 }
 
 /** Clears the files of something that was deleted, such as a student. */
 export async function removeFilesWhere(match: (group: string) => boolean) {
-  const all = await run<StoredFile[]>('readonly', (store) => store.getAll());
-  for (const file of all.filter((f) => match(f.group))) await run('readwrite', (store) => store.delete(file.id));
-  window.dispatchEvent(new Event(CHANGED));
+  const all = await listFiles();
+  for (const file of all.filter((item) => match(item.group))) await removeFile(file.id, false);
+  changed();
 }
 
-export async function removeFile(id: string) {
-  await run('readwrite', (store) => store.delete(id));
-  window.dispatchEvent(new Event(CHANGED));
+export async function removeFile(id: string, notify = true) {
+  const { data, error } = await supabase.from('portal_files').select('storage_path').eq('id', id).maybeSingle();
+  throwIf(error);
+  if (data?.storage_path) throwIf((await supabase.storage.from(BUCKET).remove([data.storage_path])).error);
+  throwIf((await supabase.from('portal_files').delete().eq('id', id)).error);
+  if (notify) changed();
 }
 
 export function useStoredFiles() {
   const [files, setFiles] = useState<StoredFile[]>([]);
   const refresh = useCallback(() => {
-    run<StoredFile[]>('readonly', (store) => store.getAll())
-      .then((all) => setFiles(all.sort((a, b) => a.createdAt - b.createdAt)))
+    listFiles()
+      .then(setFiles)
       .catch(() => setFiles([]));
   }, []);
   useEffect(() => {
     refresh();
     window.addEventListener(CHANGED, refresh);
-    return () => window.removeEventListener(CHANGED, refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener(CHANGED, refresh);
+      window.removeEventListener('focus', refresh);
+    };
   }, [refresh]);
   return files;
 }
 
-export function saveToDevice(file: StoredFile) {
-  const url = URL.createObjectURL(file.blob);
+export async function fileBlob(file: StoredFile) {
+  if (file.blob) return file.blob;
+  const downloaded = await supabase.storage.from(BUCKET).download(file.path);
+  throwIf(downloaded.error);
+  if (!downloaded.data) throw new Error('The file could not be opened.');
+  return downloaded.data;
+}
+
+export async function saveToDevice(file: StoredFile) {
+  const blob = await fileBlob(file);
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = file.name;

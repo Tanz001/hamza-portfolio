@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react';
 import { content } from '../../data/site';
 import { useReveal } from '../../hooks/useReveal';
+import { saveBooking } from '../../portal/remote';
 
 interface BookingSectionProps {
   selectedPlan: string;
@@ -41,6 +42,7 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
 
   // The form is far taller than the confirmation, so bring the result into view.
   const doneRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,19 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
       return;
     }
     setError('');
-    setSubmitted(true);
+    setSending(true);
+    void saveBooking({
+      name: name.trim(),
+      email: email.trim(),
+      curriculum,
+      preferredDay: day.full,
+      preferredSlot,
+      timeZone,
+      notes: notes.trim(),
+      plan: selectedPlan,
+    }).then(() => setSubmitted(true)).catch(() => {
+      setError('The request could not be saved. Please try again, or send it on WhatsApp.');
+    }).finally(() => setSending(false));
   };
 
   const whatsappConfirmUrl = `https://wa.me/${content.brand.whatsappNumber}?text=${encodeURIComponent(
@@ -202,8 +216,8 @@ export function BookingSection({ selectedPlan, onClearPlan }: BookingSectionProp
                       <Clock className="h-4 w-4" />
                       Replies within 12 hours
                     </span>
-                    <button type="submit" className="btn-primary">
-                      Request my free trial
+                    <button type="submit" disabled={sending} className="btn-primary">
+                      {sending ? 'Saving request…' : 'Request my free trial'}
                       <ArrowRight className="btn-arrow h-4 w-4" />
                     </button>
                   </div>

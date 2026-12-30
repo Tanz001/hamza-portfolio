@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { content } from '../data/site';
 import { DEMO_CODE, DEMO_EMAIL } from './portalData';
-import { useData, type PortalSession } from './store';
+import { signInPortal } from './store';
 
 interface PortalLoginProps {
-  onLoggedIn: (session: PortalSession) => void;
+  onLoggedIn: () => void;
   onBackHome: () => void;
 }
 
@@ -13,15 +13,24 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const { students } = useData();
-  const demo = students.find((x) => x.email === DEMO_EMAIL && x.active);
+  const open = async (nextEmail: string, nextPassword: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      await signInPortal(nextEmail, nextPassword);
+      onLoggedIn();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not sign in.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const student = students.find((x) => x.email.trim().toLowerCase() === email.trim().toLowerCase() && !!x.code && x.code === password);
-    if (student?.active) onLoggedIn({ role: 'student', studentId: student.id });
-    else setError(student ? 'This account is paused. Please message Hamza.' : 'That email and access code do not match. Ask Hamza for your code, or open the demo below.');
+    void open(email, password);
   };
 
   return (
@@ -59,7 +68,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
           <div>
             <h2 className="font-display text-4xl">Student portal login</h2>
             <p className="text-[15px] text-ink-soft mt-2">
-              Sign in to open the sidebar dashboard, or enter the demo classroom.
+              Sign in with your email and access code. Teachers use the same form.
             </p>
           </div>
 
@@ -93,8 +102,8 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
                 {error}
               </p>
             )}
-            <button type="submit" className="btn-primary w-full cursor-pointer">
-              <span>Open dashboard</span>
+            <button type="submit" disabled={busy} className="btn-primary w-full cursor-pointer">
+              <span>{busy ? 'Opening…' : 'Open dashboard'}</span>
               <ArrowRight className="w-4 h-4 btn-arrow" />
             </button>
           </form>
@@ -106,18 +115,15 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
             </p>
             <button
               type="button"
-              disabled={!demo}
-              onClick={() => demo && onLoggedIn({ role: 'student', studentId: demo.id })}
+              disabled={busy}
+              onClick={() => void open(DEMO_EMAIL, DEMO_CODE)}
               className="w-full h-11 rounded-full border border-ink text-[14px] font-medium hover:bg-ink hover:text-white transition-colors cursor-pointer"
             >
               Explore demo course
             </button>
           </div>
           <p className="text-[15px] text-ink-soft">
-            Teacher?{' '}
-            <button type="button" onClick={() => onLoggedIn({ role: 'teacher' })} className="py-2 font-semibold text-cobalt underline underline-offset-4">
-              Open the admin dashboard
-            </button>
+            Teacher login: <span className="font-mono text-[15px] text-ink">admin@hamza.local</span>
           </p>
         </div>
       </section>

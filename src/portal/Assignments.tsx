@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { content } from '../data/site';
-import { useStoredFiles, type StoredFile } from './fileStore';
+import { fileBlob, useStoredFiles, type StoredFile } from './fileStore';
 import { card, PageTitle, PdfRow, StoredRow, Uploader } from './parts';
 import type { Homework, Student } from './portalData';
 import { formatDate, homeworkFor, homeworkState, isLate, updateStudent, useData } from './store';
 
 /** Opens the phone's share sheet with the files, or a WhatsApp chat where files cannot be shared. */
 async function sendToTeacher(files: StoredFile[], text: string) {
-  const list = files.map((f) => new File([f.blob], f.name, { type: f.blob.type }));
+  const list = await Promise.all(files.map(async (f) => {
+    const blob = await fileBlob(f);
+    return new File([blob], f.name, { type: blob.type });
+  }));
   if (navigator.canShare?.({ files: list })) {
     try {
       await navigator.share({ files: list, text });
@@ -110,7 +113,7 @@ export function StudentAssignments({ student }: { student: Student }) {
   const list = homeworkFor(data, student).sort((a, b) => order[homeworkState(student, a.id).status] - order[homeworkState(student, b.id).status]);
   return (
     <div className="grid grid-cols-1 gap-4">
-      <PageTitle title="Homework">Download the worksheet, solve it, then upload a photo or PDF of your work. Demo portal: uploads are kept in this browser only.</PageTitle>
+      <PageTitle title="Homework">Download the worksheet, solve it, then upload a photo or PDF of your work.</PageTitle>
       {list.map((h) => <HomeworkCard key={h.id} homework={h} student={student} files={files} />)}
       {!list.length && <p className={card}>No homework yet.</p>}
     </div>
