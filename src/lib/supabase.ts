@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://crmfhoshgjxsxnrmvafj.supabase.co';
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || 'sb_publishable_wgCjJqvHQ7-ha-IlnbNtuA_9rj4kga_';
 
 export const supabaseConfigured = Boolean(url && key);
 
-export const supabase = createClient(url || 'https://placeholder.supabase.co', key || 'public-placeholder', {
+export const supabase = createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
 });
 
