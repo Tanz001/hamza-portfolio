@@ -68,7 +68,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
           <div>
             <h2 className="font-display text-4xl">Student portal login</h2>
             <p className="text-[15px] text-ink-soft mt-2">
-              Sign in with your email and access code. Teachers use the same form.
+              Sign in with your email and access code.
             </p>
           </div>
 
@@ -122,9 +122,6 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
               Explore demo course
             </button>
           </div>
-          <p className="text-[15px] text-ink-soft">
-            Teacher login: <span className="font-mono text-[15px] text-ink">admin@hamza.local</span>
-          </p>
         </div>
       </section>
     </div>
