@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { exportSite, replaceSite } from '../../data/site';
 import { PageTitle } from '../parts';
-import { getData, isPortalData, replaceData, resetData, update, useData } from '../store';
+import { PasswordForm } from '../PasswordForm';
+import { changeOwnPassword, getData, isPortalData, replaceData, resetData, update, useData } from '../store';
 import { btn, btnSoft, Field, Panel } from './ui';
 
 export function AdminSettings() {
@@ -36,11 +37,14 @@ export function AdminSettings() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:gap-5">
       <PageTitle title="Settings" />
+      <Panel title="Your password" note="Change the password you use to sign in as admin.">
+        <PasswordForm requireCurrent submitLabel="Save password" onSave={changeOwnPassword} />
+      </Panel>
       <Panel title="Announcement" note="Shown at the top of every student’s dashboard. Leave it empty to hide it.">
         <Field label="Text" rows={3} value={announcement} onChange={(v) => update((d) => void (d.announcement = v))} placeholder="No classes on Friday. Weekly test 4 moves to Sunday." />
       </Panel>
       <Panel title="Where your changes are kept" note="Students, marks, messages, website text and uploaded files are saved in the classroom database. A change made here appears for students on any device." />
-      <Panel title="Backup" note="Saves students, marks, messages, classes and website text to one file. Uploaded PDFs and photos are not included. Student access codes are, so keep the file private.">
+      <Panel title="Backup" note="Saves students, marks, messages, classes and website text to one file. Uploaded PDFs and photos are not included. Student passwords are, so keep the file private.">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={backup} className={btn}><Download className="h-[18px] w-[18px]" /> Download backup</button>
           <button type="button" onClick={() => input.current?.click()} className={btnSoft}><Upload className="h-[18px] w-[18px]" /> Restore from a backup</button>

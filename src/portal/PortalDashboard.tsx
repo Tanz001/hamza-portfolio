@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, ExternalLink, FileCheck2, LayoutDashboard, MessageSquare, NotebookText, PlayCircle, Video, XCircle } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, ExternalLink, FileCheck2, KeyRound, LayoutDashboard, MessageSquare, NotebookText, PlayCircle, Video, XCircle } from 'lucide-react';
 import { StudentAssignments } from './Assignments';
+import { PasswordForm } from './PasswordForm';
 import { useStoredFiles } from './fileStore';
 import { Overview } from './Overview';
 import { card, Conversation, PageTitle, PdfGroups, PdfRow, StoredRow } from './parts';
 import type { Student } from './portalData';
 import { DAY_NAMES, localTime, nextStart, untilText } from './schedule';
 import { Shell, type NavItem } from './Shell';
-import { attendanceRate, formatDate, homeworkFor, homeworkState, isFor, moduleProgress, safeLink, uid, unread, updateStudent, useData } from './store';
+import { attendanceRate, changeOwnPassword, formatDate, homeworkFor, homeworkState, isFor, moduleProgress, safeLink, uid, unread, updateStudent, useData } from './store';
 
-export type ViewId = 'overview' | 'modules' | 'live' | 'tests' | 'notes' | 'replays' | 'assignments' | 'quizzes' | 'attendance' | 'reports' | 'messages';
+export type ViewId = 'overview' | 'modules' | 'live' | 'tests' | 'notes' | 'replays' | 'assignments' | 'quizzes' | 'attendance' | 'reports' | 'messages' | 'password';
 
 const NAV: NavItem<ViewId>[] = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
@@ -23,6 +24,7 @@ const NAV: NavItem<ViewId>[] = [
   { id: 'attendance', label: 'Attendance', icon: CalendarClock },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'messages', label: 'Messages', icon: MessageSquare },
+  { id: 'password', label: 'Password', icon: KeyRound },
 ];
 export const isView = (id: string | null): id is ViewId => NAV.some((item) => item.id === id);
 
@@ -244,6 +246,19 @@ export function PortalDashboard({ student, preview, initialView, initialSection,
             <h2 className="font-display text-[24px]">Notes for parents</h2>
             <p className="mt-3 max-w-[68ch] whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">{student.parentNote || 'Hamza will add a note here after the next review.'}</p>
           </article>
+        </div>
+      )}
+
+      {view === 'password' && (
+        <div className="grid grid-cols-1 gap-4">
+          <PageTitle title="Password">Change the password you use to sign in to this portal.</PageTitle>
+          <div className={card}>
+            {preview ? (
+              <p className="text-[16px] text-ink-soft">Go back to the admin dashboard to reset this student’s password.</p>
+            ) : (
+              <PasswordForm requireCurrent submitLabel="Save password" onSave={changeOwnPassword} />
+            )}
+          </div>
         </div>
       )}
 

@@ -106,11 +106,11 @@ async function syncIds(table: string, ids: string[], id = 'id') {
   if (remove.length) throwIf((await supabase.from(table).delete().in(id, remove)).error);
 }
 
-async function saveLogin(student: Student) {
+async function saveLogin(student: Student, password: string) {
   const { error } = await supabase.rpc('teacher_save_student_login', {
     p_student_id: student.id,
     p_email: student.email,
-    p_password: student.code,
+    p_password: password,
     p_name: student.name,
     p_active: student.active,
   });
@@ -134,7 +134,10 @@ async function saveStudent(student: Student, previous?: Student) {
   throwIf((await supabase.from('student_access').upsert({ student_id: student.id, access_code: student.code })).error);
 
   const loginChanged = !previous || previous.email !== student.email || previous.code !== student.code || previous.name !== student.name || previous.active !== student.active;
-  if (loginChanged) await saveLogin(student);
+  // Send a password only for a new login or an admin reset. An empty value leaves
+  // the auth password alone, so a later name edit cannot undo a student's own reset.
+  const password = !previous || previous.code !== student.code ? student.code : '';
+  if (loginChanged) await saveLogin(student, password);
 
   const done = new Set(student.lessonsDone);
   const before = new Set(previous?.lessonsDone ?? []);

@@ -25,6 +25,7 @@ let session: PortalSession | null = null;
 let ready = false;
 let saving: Promise<void> = Promise.resolve();
 let timer = 0;
+let lastSaveError: unknown = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
@@ -94,7 +95,7 @@ export async function bootPortal() {
 
 export async function signInPortal(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-  if (error) throw new Error('That email and access code do not match. Ask Hamza for your code, or open the demo below.');
+  if (error) throw new Error('That email and password do not match. Ask Hamza if you need a reset, or open the demo below.');
   const profile = await readProfile();
   if (!profile) {
     await supabase.auth.signOut();
@@ -123,6 +124,7 @@ async function flush() {
   try {
     await persistPortal(previous, next, role);
     committed = next;
+    lastSaveError = null;
   } catch (error) {
     console.error(error);
     await reloadPortal();
@@ -138,8 +140,49 @@ function scheduleSave() {
       flush().then(resolve).catch(reject);
     }, wait);
   })).catch((error) => {
+    lastSaveError = error;
     console.error(error);
   });
+}
+
+export async function waitForSave() {
+  await saving;
+  if (lastSaveError) {
+    const error = lastSaveError;
+    lastSaveError = null;
+    throw error instanceof Error ? error : new Error('Could not save.');
+  }
+}
+
+export async function setStudentPassword(id: string, password: string) {
+  updateStudent(id, (student) => {
+    student.code = password;
+  });
+  await waitForSave();
+}
+
+export async function changeOwnPassword(current: string, next: string) {
+  if (session?.preview) throw new Error('Go back to the admin dashboard to change a password.');
+  const { data: auth } = await supabase.auth.getUser();
+  const email = auth.user?.email;
+  if (!email) throw new Error('Sign in again, then change the password.');
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
+  if (check.error) throw new Error('The current password is wrong.');
+  const updated = await supabase.auth.updateUser({ password: next });
+  if (updated.error) throw new Error(updated.error.message);
+  if (role === 'student' && session?.studentId) {
+    const { error } = await supabase.rpc('student_save_own_access_code', { p_code: next });
+    if (error && !error.message.includes('Could not find the function') && !error.message.includes('schema cache')) {
+      throw new Error(error.message);
+    }
+    const id = session.studentId;
+    const student = data.students.find((item) => item.id === id);
+    if (student) {
+      student.code = next;
+      committed = structuredClone(data);
+      emit();
+    }
+  }
 }
 
 export function replaceData(next: PortalData) {

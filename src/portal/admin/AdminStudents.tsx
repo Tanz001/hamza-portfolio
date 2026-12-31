@@ -3,7 +3,8 @@ import { ArrowLeft, Eye, MessageSquare, Search, UserPlus } from 'lucide-react';
 import { removeFilesWhere } from '../fileStore';
 import { card, PageTitle } from '../parts';
 import type { AttendanceStatus, Student } from '../portalData';
-import { attendanceRate, completion, homeworkFor, homeworkState, uid, update, updateStudent, useData } from '../store';
+import { PasswordField, PasswordForm, passwordProblem } from '../PasswordForm';
+import { attendanceRate, completion, homeworkFor, homeworkState, setStudentPassword, uid, update, updateStudent, useData } from '../store';
 import type { AdminGo } from './AdminApp';
 import { concern } from './AdminOverview';
 import { Bar, btn, btnSoft, DeleteButton, Empty, Field, field, ListEditor, NumberField, Panel, SelectField } from './ui';
@@ -12,7 +13,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function AddStudent({ onAdded, onCancel }: { onAdded: (id: string) => void; onCancel: () => void }) {
   const { students } = useData();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', course: '', year: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', course: '', year: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -21,9 +22,13 @@ function AddStudent({ onAdded, onCancel }: { onAdded: (id: string) => void; onCa
     if (!form.name.trim()) return setError('Enter the student’s name.');
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Enter a valid email. The student signs in with it.');
     if (students.some((s) => s.email.trim().toLowerCase() === email)) return setError('Another student already uses this email.');
+    const passwordError = passwordProblem(form.password);
+    if (passwordError) return setError(passwordError);
+    if (form.password !== form.confirm) return setError('The two passwords do not match.');
     const id = uid();
     const student: Student = {
-      ...form, name: form.name.trim(), email, id, code: uid(), active: true,
+      name: form.name.trim(), email, phone: form.phone, course: form.course, year: form.year,
+      id, code: form.password, active: true,
       lessonsDone: [], attendance: [], scores: [], quiz: null, homework: {}, messages: [], pace: '', parentNote: '',
     };
     update((d) => d.students.push(student));
@@ -31,13 +36,15 @@ function AddStudent({ onAdded, onCancel }: { onAdded: (id: string) => void; onCa
   };
 
   return (
-    <Panel title="Add a student" note="An access code is made for you. You can see and change it on the next page.">
+    <Panel title="Add a student" note="Set the password the student will use to sign in. You can reset it later on their page.">
       <form onSubmit={(e) => { e.preventDefault(); save(); }} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
         <Field label="Full name" value={form.name} onChange={set('name')} />
         <Field label="Email" type="email" value={form.email} onChange={set('email')} />
         <Field label="Course" value={form.course} onChange={set('course')} placeholder="GCSE Mathematics Higher" />
         <Field label="Year or level" value={form.year} onChange={set('year')} placeholder="Year 11" />
         <Field label="Parent’s phone" type="tel" value={form.phone} onChange={set('phone')} />
+        <PasswordField label="Password" value={form.password} onChange={set('password')} hint="At least 6 characters. Give this to the student." />
+        <PasswordField label="Confirm password" value={form.confirm} onChange={set('confirm')} />
         {error && <p role="alert" className="text-[15px] text-pen-red sm:col-span-2">{error}</p>}
         <div className="flex gap-2 sm:col-span-2">
           <button type="submit" className={btn}>Add student</button>
@@ -70,7 +77,6 @@ function StudentPage({ student, go, onPreview }: { student: Student; go: AdminGo
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Full name" value={student.name} onChange={(name) => set({ name })} />
             <Field label="Email" type="email" value={student.email} onChange={(email) => set({ email })} hint={clash ? 'Another student uses this email. Only the first can sign in.' : undefined} />
-            <Field label="Access code" value={student.code} onChange={(code) => set({ code: code.trim() })} hint="Give this to the student" />
             <Field label="Parent’s phone" type="tel" value={student.phone} onChange={(phone) => set({ phone })} />
             <Field label="Course" value={student.course} onChange={(course) => set({ course })} />
             <Field label="Year or level" value={student.year} onChange={(year) => set({ year })} />
@@ -79,6 +85,11 @@ function StudentPage({ student, go, onPreview }: { student: Student; go: AdminGo
             <input type="checkbox" checked={student.active} onChange={(e) => set({ active: e.target.checked })} className="h-5 w-5 accent-cobalt" />
             Active: can sign in to the portal
           </label>
+        </Panel>
+
+        <Panel title="Password" note="The student signs in with this password. Reset it here if they forget it.">
+          <p className="mb-4 text-[16px]">Current password: <span className="font-mono font-semibold">{student.code || 'Not set'}</span></p>
+          <PasswordForm submitLabel="Reset password" onSave={async (_current, next) => { await setStudentPassword(student.id, next); }} />
         </Panel>
 
         <Panel title="Lessons completed" note={`${completion(data, student)}% of the course. Tick a lesson when it is finished.`}>

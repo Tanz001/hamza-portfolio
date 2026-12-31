@@ -68,7 +68,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
           <div>
             <h2 className="font-display text-4xl">Student portal login</h2>
             <p className="text-[15px] text-ink-soft mt-2">
-              Sign in with your email and access code.
+              Sign in with your email and password. If you forget it, ask Hamza to reset it.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export function PortalLogin({ onLoggedIn, onBackHome }: PortalLoginProps) {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="portal-password" className="text-[15px] font-medium text-ink-soft block">
-                Access code
+                Password
               </label>
               <input
                 id="portal-password"

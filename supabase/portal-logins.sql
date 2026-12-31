@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Run this once in Supabase → SQL Editor after hamza-portfolio.sql.
--- It lets the teacher create student logins, change access codes, and
+-- It lets the teacher create student logins, set or reset passwords, and
 -- lets students open PDFs the teacher uploads onto a module.
 -- =============================================================================
 
@@ -34,7 +34,7 @@ begin
 
   if existing_id is null then
     if coalesce(trim(p_password), '') = '' then
-      raise exception 'A new student needs an access code';
+      raise exception 'A new student needs a password';
     end if;
     existing_id := gen_random_uuid();
     insert into auth.users (
@@ -132,6 +132,32 @@ revoke all on function public.teacher_save_student_login(text, text, text, text,
 revoke all on function public.teacher_remove_student_login(text) from public;
 grant execute on function public.teacher_save_student_login(text, text, text, text, boolean) to authenticated;
 grant execute on function public.teacher_remove_student_login(text) to authenticated;
+
+create or replace function public.student_save_own_access_code(p_code text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  sid text := public.current_student_id();
+begin
+  if sid is null then
+    raise exception 'Only a signed-in student can save their own password';
+  end if;
+  if coalesce(trim(p_code), '') = '' then
+    raise exception 'Enter a password';
+  end if;
+  insert into public.student_access (student_id, access_code, updated_at)
+  values (sid, p_code, now())
+  on conflict (student_id) do update
+    set access_code = excluded.access_code,
+        updated_at = now();
+end;
+$$;
+
+revoke all on function public.student_save_own_access_code(text) from public;
+grant execute on function public.student_save_own_access_code(text) to authenticated;
 
 drop policy if exists portal_files_select on public.portal_files;
 create policy portal_files_select on public.portal_files
