@@ -17,11 +17,6 @@ export function AboutSection() {
         { opacity: 0.16 },
         { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.say', start: 'top 80%', end: 'bottom 55%', scrub: 0.4 } }
       );
-      gsap.fromTo(
-        '.about-photo img',
-        { yPercent: -7 },
-        { yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top bottom', end: 'bottom top', scrub: true } }
-      );
       gsap.from('.degree-line', {
         scaleX: 0,
         transformOrigin: 'left',
@@ -49,14 +44,14 @@ export function AboutSection() {
       </div>
 
       <div className="wrap grid items-start gap-10 pt-[clamp(48px,6vw,96px)] lg:grid-cols-12 lg:gap-16">
-        <figure className="about-photo aspect-[4/5] overflow-hidden rounded-2xl lg:sticky lg:top-24 lg:col-span-5">
+        <figure className="about-photo overflow-hidden rounded-2xl bg-[#d7dcc8] lg:sticky lg:top-24 lg:col-span-5">
           <img
             src={content.brand.portraitUrl}
             alt={content.brand.portraitAlt}
             width={960}
             height={821}
             loading="lazy"
-            className="h-full w-full scale-[1.16] object-cover object-[48%_50%]"
+            className="h-auto w-full object-contain"
           />
         </figure>
 

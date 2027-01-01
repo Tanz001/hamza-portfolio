@@ -85,8 +85,8 @@ export function FaqFooterSection({ onBookClick, onOpenLms }: FaqFooterSectionPro
                 Global Online Mathematics Academy. UK, USA, Cambridge and national-board mathematics, taught online by an MPhil educator from GCU Lahore.
               </p>
               <ul>
-                <li><a className={link} href={`mailto:${content.brand.email}`}>Email</a></li>
-                <li><a className={link} href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+                <li><a className={link} href={`mailto:${content.brand.email}`}>{content.brand.email}</a></li>
+                <li><a className={link} href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp +{content.brand.whatsappNumber}</a></li>
                 <li><a className={link} href={content.brand.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube</a></li>
                 <li><button type="button" className={link} onClick={onOpenLms}>Student portal</button></li>
               </ul>

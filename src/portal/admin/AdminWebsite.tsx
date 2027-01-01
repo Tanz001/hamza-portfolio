@@ -37,7 +37,7 @@ export function AdminWebsite() {
       {tab === 'contact' && (
         <Panel title="Contact details" note="Bookings and homework messages open in WhatsApp with this number.">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="WhatsApp number" type="tel" value={site.contact.whatsappNumber} onChange={(v) => contact({ whatsappNumber: v.replace(/\D/g, '') })} hint={/^0/.test(site.contact.whatsappNumber) ? 'Start with the country code, for example 92, not 0.' : site.contact.whatsappNumber === '923000000000' ? 'This is a placeholder. Enter the real number.' : 'With country code, digits only'} />
+            <Field label="WhatsApp number" type="tel" value={site.contact.whatsappNumber} onChange={(v) => contact({ whatsappNumber: v.replace(/\D/g, '') })} hint={/^0/.test(site.contact.whatsappNumber) ? 'Start with the country code, for example 92, not 0.' : 'With country code, digits only'} />
             <Field label="Email" type="email" value={site.contact.email} onChange={(v) => contact({ email: v.trim() })} />
             <Field label="YouTube channel link" type="url" value={site.contact.youtubeUrl} onChange={(v) => contact({ youtubeUrl: v.trim() })} hint={/^https:\/\//.test(site.contact.youtubeUrl) ? undefined : 'Start with https://'} />
           </div>

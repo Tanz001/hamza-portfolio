@@ -189,7 +189,7 @@ export function StudyVaultSection({ onSelectPlan, onOpenPortal }: StudyVaultSect
                 src={video.thumbnail}
                 alt=""
                 loading="lazy"
-                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.04] ${video.id === 'vid-intro' ? 'object-[50%_16%]' : ''} ${video.id === shown.id ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute inset-0 h-full w-full transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.04] ${video.id === 'vid-intro' ? 'bg-[#d7dcc8] object-contain' : 'object-cover'} ${video.id === shown.id ? 'opacity-100' : 'opacity-0'}`}
               />
             ))}
             <span className="absolute bottom-5 left-5 flex h-16 w-16 items-center justify-center rounded-full bg-highlighter text-ink transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
